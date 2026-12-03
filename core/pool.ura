@@ -1,0 +1,137 @@
+// Pool — @run body is a job. Workers via cstd pthread + fn() void.
+
+link "pthread"
+
+THREAD_SIZE i32 = 8
+LOCK_SIZE i32 = 40
+WAKE_SIZE i32 = 48
+
+struct JobWait:
+    ready i32
+
+type OptWait = Maybe<&JobWait>
+
+struct Job:
+    work fn() void
+    wait OptWait
+
+struct Workers:
+    lock i8[]
+    wake_job i8[]
+    wake_idle i8[]
+    jobs Array<Job>
+    running i32
+    closed i32
+    threads Array<i8[]>
+
+struct Pool:
+    handle i8[]
+    workers i32
+    blocking bool
+
+    pub fn async(workers i32) Pool:
+        return Pool::create(workers, False)
+
+    pub fn sync(workers i32) Pool:
+        return Pool::create(workers, True)
+
+    pub fn create(workers i32, blocking bool) Pool:
+        if workers < 1:
+            workers = 1
+        handle i8[] = cstd::calloc(1 as u64, sizeof(Workers))
+        group &Workers = handle as &Workers
+        group.lock = cstd::calloc(1 as u64, LOCK_SIZE as u64)
+        group.wake_job = cstd::calloc(1 as u64, WAKE_SIZE as u64)
+        group.wake_idle = cstd::calloc(1 as u64, WAKE_SIZE as u64)
+        group.running = 0
+        group.closed = 0
+        cstd::pthread_mutex_init(group.lock, [])
+        cstd::pthread_cond_init(group.wake_job, [])
+        cstd::pthread_cond_init(group.wake_idle, [])
+        i i32 = 0
+        while i < workers:
+            thread i8[] = cstd::calloc(1 as u64, THREAD_SIZE as u64)
+            cstd::pthread_create(thread, [], worker as i8[], handle)
+            group.threads.push(thread)
+            i += 1
+        return {handle: handle, workers: workers, blocking: blocking}
+
+    fn size() i32:
+        return self.workers
+
+    fn submit(work fn() void):
+        group &Workers = self.handle as &Workers
+        wait JobWait = {ready: 0}
+        done OptWait = OptWait::none()
+        if self.blocking:
+            done = OptWait::some(&wait)
+        job Job = {work: work, wait: done}
+        cstd::pthread_mutex_lock(group.lock)
+        group.jobs.push(job)
+        group.running += 1
+        cstd::pthread_cond_signal(group.wake_job)
+        if self.blocking:
+            while wait.ready == 0:
+                cstd::pthread_cond_wait(group.wake_idle, group.lock)
+        cstd::pthread_mutex_unlock(group.lock)
+
+    fn wait():
+        group &Workers = self.handle as &Workers
+        cstd::pthread_mutex_lock(group.lock)
+        while group.running > 0:
+            cstd::pthread_cond_wait(group.wake_idle, group.lock)
+        cstd::pthread_mutex_unlock(group.lock)
+
+fn worker(arg i8[]) i8[]:
+    group &Workers = arg as &Workers
+    while True:
+        cstd::pthread_mutex_lock(group.lock)
+        while True:
+            if group.jobs.len() > 0:
+                break
+            if group.closed != 0:
+                break
+            cstd::pthread_cond_wait(group.wake_job, group.lock)
+        if group.jobs.len() == 0:
+            cstd::pthread_mutex_unlock(group.lock)
+            return []
+        job Job = group.jobs.pop()
+        cstd::pthread_mutex_unlock(group.lock)
+        work fn() void = job.work
+        work()
+        cstd::pthread_mutex_lock(group.lock)
+        group.running -= 1
+        match job.wait:
+            case some(wait):
+                wait.ready = 1
+            case none():
+        cstd::pthread_cond_broadcast(group.wake_idle)
+        cstd::pthread_mutex_unlock(group.lock)
+    return []
+
+operator clean (self &Pool):
+    if self.workers < 1:
+        return
+    group &Workers = self.handle as &Workers
+    cstd::pthread_mutex_lock(group.lock)
+    group.closed = 1
+    cstd::pthread_cond_broadcast(group.wake_job)
+    cstd::pthread_mutex_unlock(group.lock)
+    n i32 = group.threads.len()
+    i i32 = 0
+    while i < n:
+        thread i8[] = group.threads[i]
+        id &u64 = thread as &u64
+        cstd::pthread_join(id, [])
+        cstd::free(thread)
+        i += 1
+    cstd::pthread_mutex_destroy(group.lock)
+    cstd::pthread_cond_destroy(group.wake_job)
+    cstd::pthread_cond_destroy(group.wake_idle)
+    cstd::free(group.lock)
+    cstd::free(group.wake_job)
+    cstd::free(group.wake_idle)
+    clean(group.jobs)
+    clean(group.threads)
+    cstd::free(self.handle)
+    self.workers = 0
