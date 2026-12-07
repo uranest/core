@@ -1,0 +1,17 @@
+template<T>:
+    spec Maybe:
+        none()
+        some(value T)
+
+template<T>:
+    spec Promise:
+        pending()
+        ok(value T)
+        fail(text String)
+
+type Status = Promise<i32>
+
+template<T>:
+    spec Mem:
+        ok(ptr T[])
+        err()
