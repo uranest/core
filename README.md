@@ -5,12 +5,12 @@
 <h1 align="center">ura-core</h1>
 
 <p align="center">
-  The core of <a href="https://github.com/mohammedhrima/ura-lang">ura</a>: growable arrays, strings, ranges, errors and the command line.<br>
+  The core of <a href="https://github.com/ura-computing/ura-lang">ura</a>: growable arrays, strings, ranges, errors and the command line.<br>
   Loaded by itself in every program that depends on it.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-2F74E8" alt="version 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.0.1-2F74E8" alt="version 0.0.1">
   <img src="https://img.shields.io/badge/ura-standard%20library-2F74E8" alt="ura standard library">
   <img src="https://img.shields.io/badge/dependencies-none-555" alt="no dependencies">
   <img src="https://img.shields.io/badge/written%20in-ura-2F74E8" alt="written in ura">
@@ -80,13 +80,15 @@ reversed: ecarg
 ## Install
 
 ```
-ura install ura-core 0.1.0 https://github.com/mohammedhrima/ura-core
+ura deps add core@0.0.1
 ```
 
-This adds one line to your project's `ura.conf`. There's nothing to `use`: the core is loaded by itself.
+This adds one block to your project's `ura.conf`. There's nothing to `use`: the core is loaded by itself.
 
 ```ura
-@dependency "ura-core" "0.1.0" "https://github.com/mohammedhrima/ura-core"
+@dep "core":
+    @url "https://github.com/ura-computing/ura-core"
+    @version "0.0.1"
 ```
 
 ## API quick reference
@@ -97,7 +99,8 @@ This adds one line to your project's `ura.conf`. There's nothing to `use`: the c
 | string | automatic | `String`, `String::create`, `+`, `upper`, `trim`, `find`, `replace`, `substr` | `struct String from Array<char>` |
 | range | automatic | `Range::create(0, 10)`, `Range::create(0, 10, 2)` | counts down when `stop < start` |
 | error | automatic | `Error::create(message)`, `throw`, `try` / `catch` | uncaught errors exit with code 1 |
-| os | automatic | `os.argc`, `os.argv` | `argv` is an `Array<String>` |
+| os | automatic | `os::argc`, `os::argv` | `mod os`; `argv` is an `Array<String>` |
+| io | automatic | `io::out(text)`, `io::err(text)`, `io::input()` | `mod io`, over `write` / `read` |
 | memory | automatic | `new<T>(count)`, `copy<T>`, `free<T>` | what `Array` is built on |
 
 <details>
@@ -159,7 +162,7 @@ Every `Array<char>` method works on a `String` too.
 | `Range::create(start, stop, step)` | with any step |
 | `Error::create(message String)` | an error to `throw` |
 | `uncaught(error &Error)` | prints an error nobody caught; `main` then exits with 1 |
-| `os.argc` / `os.argv` | the command line, as `i32` and `Array<String>` |
+| `os::argc` / `os::argv` | the command line, as `i32` and `Array<String>` |
 | `new<T>(count)` | `count` zeroed `T`s on the heap |
 | `copy<T>(dst, src, count)` | copies `count` elements |
 | `free<T>(data)` | frees what `new` gave |
@@ -197,13 +200,13 @@ Array<T>                                   String  (struct String from Array<cha
 
 | Repo | Version | What | Depends on |
 |---|---|---|---|
-| **ura-core** | 0.1.0 | Array, String, Range, Error, Os | nothing |
-| [ura-posix](https://github.com/mohammedhrima/ura-posix) | 0.1.0 | the C library and the OS | ura-math |
-| [ura-math](https://github.com/mohammedhrima/ura-math) | 0.1.0 | C's math library | nothing |
-| [ura-graphics](https://github.com/mohammedhrima/ura-graphics) | 0.1.0 | SDL2, raylib, OpenGL | nothing |
+| **ura-core** | 0.0.1 | Array, String, Range, Error, Os | nothing |
+| [ura-posix](https://github.com/ura-computing/ura-posix) | 0.0.1 | the C library and the OS | ura-math |
+| [ura-math](https://github.com/ura-computing/ura-math) | 0.0.1 | C's math library | nothing |
+| [ura-graphics](https://github.com/ura-computing/ura-graphics) | 0.0.1 | SDL2, raylib, OpenGL | nothing |
 
 ---
 
 <p align="center">
-  Part of <a href="https://github.com/mohammedhrima/ura-lang">ura-lang</a>
+  Part of <a href="https://github.com/ura-computing/ura-lang">ura-lang</a>
 </p>

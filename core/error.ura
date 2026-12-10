@@ -2,13 +2,14 @@ struct Error:
     message String
 
     pub fn create(message String) Error:
-        e Error
-        e.message = message
-        return e
+        return {
+            message: message    
+        }
 
-    operator =(other &Error):
-        self.message = other.message
+
+operator =(left &Error, right &Error):
+    left.message = right.message
 
 fn uncaught(error &Error) i32:
-    errput(error.message.chars())
+    io::err(error.message)
     return 1
