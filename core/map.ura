@@ -1,0 +1,324 @@
+// Map<K,V> — red-black tree (nodes in Array, links are i32 indices, -1 = nil).
+// K needs operator < and ==.
+
+template<K, V>:
+    struct MapEntry:
+        key    K
+        value  V
+        left   i32
+        right  i32
+        parent i32
+        red    bool
+
+    struct Map:
+        nodes Array<MapEntry>
+        free  Array<i32>
+        root  i32
+        count i32
+
+        pub fn create() Map:
+            return {root: -1, count: 0}
+
+        fn size() i32:
+            return self.count
+
+        fn is_empty() bool:
+            return self.count == 0
+
+        fn contains(key K) bool:
+            return self.find(key) >= 0
+
+        fn get(key K) Maybe<V>:
+            i i32 = self.find(key)
+            if i < 0:
+                return Maybe::none()
+            return Maybe::some(self.nodes[i].value)
+
+        fn put(key K, value V):
+            i i32 = self.find(key)
+            if i >= 0:
+                self.nodes[i].value = value
+                return
+            z i32 = self.alloc(key, value)
+            self.bst_link(z)
+            self.insert_fix(z)
+            self.count += 1
+
+        fn remove(key K) bool:
+            z i32 = self.find(key)
+            if z < 0:
+                return False
+            self.delete_node(z)
+            self.count -= 1
+            return True
+
+        fn clear():
+            i i32 = 0
+            while i < self.nodes.size:
+                clean(self.nodes[i].key)
+                clean(self.nodes[i].value)
+                i += 1
+            self.nodes.clear()
+            self.free.clear()
+            self.root = -1
+            self.count = 0
+
+        fn find(key K) i32:
+            x i32 = self.root
+            while x >= 0:
+                if key == self.nodes[x].key:
+                    return x
+                if key < self.nodes[x].key:
+                    x = self.nodes[x].left
+                else:
+                    x = self.nodes[x].right
+            return -1
+
+        fn alloc(key K, value V) i32:
+            e MapEntry = {
+                key: key,
+                value: value,
+                left: -1,
+                right: -1,
+                parent: -1,
+                red: True
+            }
+            if self.free.size > 0:
+                i i32 = self.free.pop()
+                self.nodes[i] = e
+                return i
+            self.nodes.push(e)
+            return self.nodes.size - 1
+
+        fn recycle(i i32):
+            clean(self.nodes[i].key)
+            clean(self.nodes[i].value)
+            self.nodes[i].left = -1
+            self.nodes[i].right = -1
+            self.nodes[i].parent = -1
+            self.nodes[i].red = False
+            self.free.push(i)
+
+        fn bst_link(z i32):
+            y i32 = -1
+            x i32 = self.root
+            while x >= 0:
+                y = x
+                if self.nodes[z].key < self.nodes[x].key:
+                    x = self.nodes[x].left
+                else:
+                    x = self.nodes[x].right
+            self.nodes[z].parent = y
+            if y < 0:
+                self.root = z
+            else:
+                if self.nodes[z].key < self.nodes[y].key:
+                    self.nodes[y].left = z
+                else:
+                    self.nodes[y].right = z
+
+        fn is_red(i i32) bool:
+            if i < 0:
+                return False
+            return self.nodes[i].red
+
+        fn rot_left(x i32):
+            y i32 = self.nodes[x].right
+            self.nodes[x].right = self.nodes[y].left
+            if self.nodes[y].left >= 0:
+                self.nodes[self.nodes[y].left].parent = x
+            self.nodes[y].parent = self.nodes[x].parent
+            if self.nodes[x].parent < 0:
+                self.root = y
+            else:
+                if x == self.nodes[self.nodes[x].parent].left:
+                    self.nodes[self.nodes[x].parent].left = y
+                else:
+                    self.nodes[self.nodes[x].parent].right = y
+            self.nodes[y].left = x
+            self.nodes[x].parent = y
+
+        fn rot_right(y i32):
+            x i32 = self.nodes[y].left
+            self.nodes[y].left = self.nodes[x].right
+            if self.nodes[x].right >= 0:
+                self.nodes[self.nodes[x].right].parent = y
+            self.nodes[x].parent = self.nodes[y].parent
+            if self.nodes[y].parent < 0:
+                self.root = x
+            else:
+                if y == self.nodes[self.nodes[y].parent].right:
+                    self.nodes[self.nodes[y].parent].right = x
+                else:
+                    self.nodes[self.nodes[y].parent].left = x
+            self.nodes[x].right = y
+            self.nodes[y].parent = x
+
+        fn insert_fix(z i32):
+            while self.nodes[z].parent >= 0 and self.is_red(self.nodes[z].parent):
+                p i32 = self.nodes[z].parent
+                g i32 = self.nodes[p].parent
+                if g < 0:
+                    break
+                if p == self.nodes[g].left:
+                    y i32 = self.nodes[g].right
+                    if self.is_red(y):
+                        self.nodes[p].red = False
+                        self.nodes[y].red = False
+                        self.nodes[g].red = True
+                        z = g
+                    else:
+                        if z == self.nodes[p].right:
+                            z = p
+                            self.rot_left(z)
+                            p = self.nodes[z].parent
+                            g = self.nodes[p].parent
+                        self.nodes[p].red = False
+                        self.nodes[g].red = True
+                        self.rot_right(g)
+                else:
+                    y i32 = self.nodes[g].left
+                    if self.is_red(y):
+                        self.nodes[p].red = False
+                        self.nodes[y].red = False
+                        self.nodes[g].red = True
+                        z = g
+                    else:
+                        if z == self.nodes[p].left:
+                            z = p
+                            self.rot_right(z)
+                            p = self.nodes[z].parent
+                            g = self.nodes[p].parent
+                        self.nodes[p].red = False
+                        self.nodes[g].red = True
+                        self.rot_left(g)
+            self.nodes[self.root].red = False
+
+        fn transplant(u i32, v i32):
+            if self.nodes[u].parent < 0:
+                self.root = v
+            else:
+                if u == self.nodes[self.nodes[u].parent].left:
+                    self.nodes[self.nodes[u].parent].left = v
+                else:
+                    self.nodes[self.nodes[u].parent].right = v
+            if v >= 0:
+                self.nodes[v].parent = self.nodes[u].parent
+
+        fn min_at(x i32) i32:
+            while self.nodes[x].left >= 0:
+                x = self.nodes[x].left
+            return x
+
+        fn delete_node(z i32):
+            y i32 = z
+            y_red bool = self.nodes[y].red
+            x i32 = -1
+            x_parent i32 = -1
+
+            if self.nodes[z].left < 0:
+                x = self.nodes[z].right
+                x_parent = self.nodes[z].parent
+                self.transplant(z, self.nodes[z].right)
+            else:
+                if self.nodes[z].right < 0:
+                    x = self.nodes[z].left
+                    x_parent = self.nodes[z].parent
+                    self.transplant(z, self.nodes[z].left)
+                else:
+                    y = self.min_at(self.nodes[z].right)
+                    y_red = self.nodes[y].red
+                    x = self.nodes[y].right
+                    if self.nodes[y].parent == z:
+                        x_parent = y
+                        if x >= 0:
+                            self.nodes[x].parent = y
+                    else:
+                        x_parent = self.nodes[y].parent
+                        self.transplant(y, self.nodes[y].right)
+                        self.nodes[y].right = self.nodes[z].right
+                        self.nodes[self.nodes[y].right].parent = y
+                    self.transplant(z, y)
+                    self.nodes[y].left = self.nodes[z].left
+                    self.nodes[self.nodes[y].left].parent = y
+                    self.nodes[y].red = self.nodes[z].red
+
+            self.recycle(z)
+            if not y_red:
+                self.delete_fix(x, x_parent)
+
+        fn delete_fix(x i32, x_parent i32):
+            while x != self.root and not self.is_red(x):
+                if x_parent < 0:
+                    break
+                if x == self.nodes[x_parent].left or (x < 0 and self.nodes[x_parent].left < 0):
+                    w i32 = self.nodes[x_parent].right
+                    if self.is_red(w):
+                        self.nodes[w].red = False
+                        self.nodes[x_parent].red = True
+                        self.rot_left(x_parent)
+                        w = self.nodes[x_parent].right
+                    if w < 0:
+                        x = x_parent
+                        x_parent = self.nodes[x].parent
+                    else:
+                        if not self.is_red(self.nodes[w].left) and not self.is_red(self.nodes[w].right):
+                            self.nodes[w].red = True
+                            x = x_parent
+                            x_parent = self.nodes[x].parent
+                        else:
+                            if not self.is_red(self.nodes[w].right):
+                                if self.nodes[w].left >= 0:
+                                    self.nodes[self.nodes[w].left].red = False
+                                self.nodes[w].red = True
+                                self.rot_right(w)
+                                w = self.nodes[x_parent].right
+                            self.nodes[w].red = self.nodes[x_parent].red
+                            self.nodes[x_parent].red = False
+                            if self.nodes[w].right >= 0:
+                                self.nodes[self.nodes[w].right].red = False
+                            self.rot_left(x_parent)
+                            x = self.root
+                            x_parent = -1
+                else:
+                    w i32 = self.nodes[x_parent].left
+                    if self.is_red(w):
+                        self.nodes[w].red = False
+                        self.nodes[x_parent].red = True
+                        self.rot_right(x_parent)
+                        w = self.nodes[x_parent].left
+                    if w < 0:
+                        x = x_parent
+                        x_parent = self.nodes[x].parent
+                    else:
+                        if not self.is_red(self.nodes[w].right) and not self.is_red(self.nodes[w].left):
+                            self.nodes[w].red = True
+                            x = x_parent
+                            x_parent = self.nodes[x].parent
+                        else:
+                            if not self.is_red(self.nodes[w].left):
+                                if self.nodes[w].right >= 0:
+                                    self.nodes[self.nodes[w].right].red = False
+                                self.nodes[w].red = True
+                                self.rot_left(w)
+                                w = self.nodes[x_parent].left
+                            self.nodes[w].red = self.nodes[x_parent].red
+                            self.nodes[x_parent].red = False
+                            if self.nodes[w].left >= 0:
+                                self.nodes[self.nodes[w].left].red = False
+                            self.rot_right(x_parent)
+                            x = self.root
+                            x_parent = -1
+            if x >= 0:
+                self.nodes[x].red = False
+
+    operator = (left &MapEntry<K, V>, right &MapEntry<K, V>):
+        left.key = right.key
+        left.value = right.value
+        left.left = right.left
+        left.right = right.right
+        left.parent = right.parent
+        left.red = right.red
+
+    operator clean (m &Map<K, V>):
+        m.clear()

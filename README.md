@@ -96,6 +96,8 @@ This adds one block to your project's `ura.conf`. There's nothing to `use`: the 
 | Module | Import | Key types and functions | Notes |
 |---|---|---|---|
 | array | automatic | `Array<T>`, `append`, `insert`, `pop`, `first`, `last`, `size`, `reverse`, `[i]` | grows by `count * 2 + 4` |
+| map | automatic | `Map<K,V>`, `put`, `get`, `remove`, `contains`, `clear` | red-black tree; K needs `<` and `==` |
+| set | automatic | `Set<T>`, `add`, `remove`, `contains`, `clear` | thin on `Map<T, bool>` |
 | string | automatic | `String`, `String::create`, `+`, `upper`, `trim`, `find`, `replace`, `substr` | `struct String from Array<char>` |
 | range | automatic | `Range::create(0, 10)`, `Range::create(0, 10, 2)` | counts down when `stop < start` |
 | error | automatic | `Error::create(message)`, `throw`, `try` / `catch` | uncaught errors exit with code 1 |

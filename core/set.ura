@@ -1,0 +1,29 @@
+// Set<T> — thin wrapper over Map<T, bool> (RBT).
+
+template<T>:
+    struct Set:
+        inner Map<T, bool>
+
+        pub fn create() Set:
+            return {inner: Map<T, bool>::create()}
+
+        fn size() i32:
+            return self.inner.size()
+
+        fn is_empty() bool:
+            return self.inner.is_empty()
+
+        fn contains(value T) bool:
+            return self.inner.contains(value)
+
+        fn add(value T):
+            self.inner.put(value, True)
+
+        fn remove(value T) bool:
+            return self.inner.remove(value)
+
+        fn clear():
+            self.inner.clear()
+
+    operator clean (s &Set<T>):
+        s.clear()

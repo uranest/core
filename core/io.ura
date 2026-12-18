@@ -1,24 +1,32 @@
 mod io:
-    @if os == "windows":
-        proto _write(fd i32, text i8[], count u32) i32
-        proto _read(fd i32, text i8[], count u32) i32
-        fn write(fd i32, text i8[], count i64) i64:
-            return _write(fd, text, count as u32)
-        fn read(fd i32, text i8[], count i64) i64:
-            return _read(fd, text, count as u32)
-    @else:
-        proto write(fd i32, text i8[], count i64) i64
-        proto read(fd i32, text i8[], count i64) i64
+    reset i8[] = "[0m"
+    bold  i8[] = "[1m"
+    dim   i8[] = "[2m"
+    red   i8[] = "[31m"
+    green i8[] = "[32m"
+    yellow i8[] = "[33m"
+    blue  i8[] = "[34m"
+    mag   i8[] = "[35m"
+    cyan  i8[] = "[36m"
+    white i8[] = "[37m"
 
-    fn out(text String):
-        write(1, text.chars(), text.len() as i64)
+    fn out(text i8[]):
+        cstd::dprintf(1, "%s", text)
 
-    fn err(text String):
-        write(2, text.chars(), text.len() as i64)
+    fn err(text i8[]):
+        cstd::dprintf(2, "%s", text)
+
+    fn write(fd i32, data i8[], size i32):
+        cstd::dprintf(fd, "%.*s", size, data)
 
     fn input() String:
         line String
-        c char
-        while read(0, &c, 1) == 1 and c != '\n':
-            line.append(c)
+        slot i8
+        while True:
+            n i64 = cstd::read(0, &slot as i8[], 1)
+            if n != 1:
+                break
+            if slot == ('\n' as i8):
+                break
+            line.push(slot as char)
         return line
