@@ -22,12 +22,9 @@ fn reserve(capacity i32):
             return
         case none():
 
-    grown T[] = []
-    match Raw<T>::alloc(capacity):
-        case err():
-            return
-        case ok(ptr):
-            grown = ptr
+    grown T[] = match Raw<T>::alloc(capacity):
+                case err():   return
+                case ok(ptr): ptr
 
     if self.size > 0:
         match Raw<T>::copy(grown, self.data, self.size):

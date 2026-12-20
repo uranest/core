@@ -3,12 +3,9 @@ pub fn create(workers i32) Pool:
     if workers < 1:
         workers = 1
 
-    handle i8[] = []
-    match Raw<Workers>::alloc(1):
-        case err():
-            return empty
-        case ok(slots):
-            handle = slots as i8[]
+    handle i8[] = match Raw<Workers>::alloc(1):
+                  case err():     return empty
+                  case ok(slots): slots as i8[]
 
     group &Workers = handle as &Workers
 
@@ -38,12 +35,9 @@ pub fn create(workers i32) Pool:
 
     started i32 = 0
     while started < workers:
-        thread i8[] = []
-        match Raw<i8>::alloc(threadSize):
-            case err():
-                break
-            case ok(p):
-                thread = p
+        thread i8[] = match Raw<i8>::alloc(threadSize):
+                      case err(): break
+                      case ok(p): p
         cstd::pthread_create(thread, [], worker as i8[], handle)
         group.threads.push(thread)
         started += 1

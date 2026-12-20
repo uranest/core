@@ -15,12 +15,9 @@ fn find(key K) Maybe<&Map>:
     return Maybe::none()
 
 fn alloc(key K, value V) Maybe<&Map>:
-    slots Map[] = []
-    match Raw<Map>::alloc(1):
-        case err():
-            return Maybe::none()
-        case ok(p):
-            slots = p
+    slots Map[] = match Raw<Map>::alloc(1):
+                  case err(): return Maybe::none()
+                  case ok(p): p
 
     node &Map = slots as &Map
     node.key = key
