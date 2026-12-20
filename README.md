@@ -37,7 +37,7 @@ In `ura.lock`:
 use "@/core"
 
 fn main() i32:
-    io::out($"hello, {io::cyan}ura{io::reset}\n")
+    io::out($"hello, {io::CYAN}ura{io::RESET}\n")
     return 0
 ```
 

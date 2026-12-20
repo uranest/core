@@ -137,6 +137,25 @@ template<T>:
     operator [] (list &Array<T>, index i32) &T:
         return &list.data[index]
 
+    operator []= (list &Array<T>, index i32, value T):
+        if index < 0:
+            return
+        while list.size <= index:
+            empty T
+            list.push(empty)
+        list.data[index] = value
+
+    operator []= (list &Array<T>, index u32, value T):
+        if index > 2147483647:
+            return
+        i i32 = index as i32
+        if i < 0:
+            return
+        while list.size <= i:
+            empty T
+            list.push(empty)
+        list.data[i] = value
+
     operator in (list &Array<T>, i &i32, item &T) bool:
         if i >= list.size:
             return False

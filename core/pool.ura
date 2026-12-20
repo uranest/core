@@ -1,4 +1,4 @@
-// Pool — @run body is a job. Workers via cstd pthread + fn() void.
+// Pool — @run body is a job. Threads via pthread. Process via fork.
 
 link "pthread"
 
@@ -6,14 +6,8 @@ THREAD_SIZE i32 = 8
 LOCK_SIZE i32 = 40
 WAKE_SIZE i32 = 48
 
-struct JobWait:
-    ready i32
-
-type OptWait = Maybe<&JobWait>
-
 struct Job:
     work fn() void
-    wait OptWait
 
 struct Workers:
     lock i8[]
@@ -24,18 +18,35 @@ struct Workers:
     closed i32
     threads Array<i8[]>
 
+struct Procs:
+    pids Array<i32>
+
 struct Pool:
     handle i8[]
     workers i32
-    blocking bool
+    proc bool
+    join bool
 
-    pub fn async(workers i32) Pool:
-        return Pool::create(workers, False)
+    pub fn thread() Pool:
+        return Pool::thread(1)
 
-    pub fn sync(workers i32) Pool:
-        return Pool::create(workers, True)
+    pub fn thread(workers i32) Pool:
+        return Pool::create(workers)
 
-    pub fn create(workers i32, blocking bool) Pool:
+    pub fn process() Pool:
+        return Pool::process(1)
+
+    pub fn process(workers i32) Pool:
+        @if os == "windows":
+            return Pool::thread(workers)
+        @else:
+            if workers < 1:
+                workers = 1
+            handle i8[] = cstd::calloc(1 as u64, sizeof(Procs))
+            return {handle: handle, workers: workers, proc: True, join: False}
+        @end
+
+    pub fn create(workers i32) Pool:
         if workers < 1:
             workers = 1
         handle i8[] = cstd::calloc(1 as u64, sizeof(Workers))
@@ -54,33 +65,81 @@ struct Pool:
             cstd::pthread_create(thread, [], worker as i8[], handle)
             group.threads.push(thread)
             i += 1
-        return {handle: handle, workers: workers, blocking: blocking}
+        return {handle: handle, workers: workers, proc: False, join: False}
 
     fn size() i32:
         return self.workers
 
-    fn submit(work fn() void):
-        group &Workers = self.handle as &Workers
-        wait JobWait = {ready: 0}
-        done OptWait = OptWait::none()
-        if self.blocking:
-            done = OptWait::some(&wait)
-        job Job = {work: work, wait: done}
-        cstd::pthread_mutex_lock(group.lock)
-        group.jobs.push(job)
-        group.running += 1
-        cstd::pthread_cond_signal(group.wake_job)
-        if self.blocking:
-            while wait.ready == 0:
-                cstd::pthread_cond_wait(group.wake_idle, group.lock)
-        cstd::pthread_mutex_unlock(group.lock)
+    fn reap():
+        group &Procs = self.handle as &Procs
+        i i32 = 0
+        while i < group.pids.len():
+            pid i32 = group.pids[i]
+            status i32 = 0
+            got i32 = cstd::waitpid(pid, &status, cstd::WNOHANG)
+            if got == pid:
+                group.pids.remove(i)
+            else:
+                i += 1
 
-    fn wait():
+    fn spawn(work fn() void):
+        group &Procs = self.handle as &Procs
+        while group.pids.len() >= self.workers:
+            self.reap()
+            if group.pids.len() >= self.workers:
+                pid i32 = group.pids[0]
+                status i32 = 0
+                cstd::waitpid(pid, &status, 0)
+                group.pids.remove(0)
+
+        child i32 = cstd::fork()
+        if child < 0:
+            work()
+            return
+        if child == 0:
+            work()
+            cstd::_exit(0)
+        group.pids.push(child)
+
+    fn drain():
+        if self.proc:
+            @if os != "windows":
+                group &Procs = self.handle as &Procs
+                while group.pids.len() > 0:
+                    pid i32 = group.pids[0]
+                    status i32 = 0
+                    cstd::waitpid(pid, &status, 0)
+                    group.pids.remove(0)
+            @end
+            return
+
         group &Workers = self.handle as &Workers
         cstd::pthread_mutex_lock(group.lock)
         while group.running > 0:
             cstd::pthread_cond_wait(group.wake_idle, group.lock)
         cstd::pthread_mutex_unlock(group.lock)
+
+    fn submit(work fn() void):
+        if self.proc:
+            @if os == "windows":
+                work()
+            @else:
+                self.spawn(work)
+            @end
+            return
+
+        group &Workers = self.handle as &Workers
+        job Job = {work: work}
+        cstd::pthread_mutex_lock(group.lock)
+        group.jobs.push(job)
+        group.running += 1
+        cstd::pthread_cond_signal(group.wake_job)
+        cstd::pthread_mutex_unlock(group.lock)
+
+    fn wait() &Pool:
+        self.join = True
+        self.drain()
+        return self
 
 fn worker(arg i8[]) i8[]:
     group &Workers = arg as &Workers
@@ -101,10 +160,6 @@ fn worker(arg i8[]) i8[]:
         work()
         cstd::pthread_mutex_lock(group.lock)
         group.running -= 1
-        match job.wait:
-            case some(wait):
-                wait.ready = 1
-            case none():
         cstd::pthread_cond_broadcast(group.wake_idle)
         cstd::pthread_mutex_unlock(group.lock)
     return []
@@ -112,6 +167,16 @@ fn worker(arg i8[]) i8[]:
 operator clean (self &Pool):
     if self.workers < 1:
         return
+    self.drain()
+    if self.proc:
+        @if os != "windows":
+            group &Procs = self.handle as &Procs
+            clean(group.pids)
+        @end
+        cstd::free(self.handle)
+        self.workers = 0
+        return
+
     group &Workers = self.handle as &Workers
     cstd::pthread_mutex_lock(group.lock)
     group.closed = 1

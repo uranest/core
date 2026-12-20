@@ -74,6 +74,18 @@ struct String from Array<char>:
             i += 1
         return True
 
+    fn compare(start i32, end i32, text i8[]) bool:
+        if start < 0 or end > self.size or end < start:
+            return False
+        i i32 = start
+        j i32 = 0
+        while i < end:
+            if self.data[i] != (text[j] as char):
+                return False
+            i += 1
+            j += 1
+        return True
+
     fn compare(other &String) i32:
         n i32 = self.size
         if other.size < n:

@@ -322,3 +322,8 @@ template<K, V>:
 
     operator clean (m &Map<K, V>):
         m.clear()
+
+    operator []= (map &Map<K, V>, key K, value V):
+        if map.count == 0:
+            map.root = -1
+        map.put(key, value)
