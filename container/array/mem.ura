@@ -1,0 +1,41 @@
+// the items are moved byte by byte, so none is copied or cleaned
+fn grow(h &Heap, capacity i32):
+    bytes i32 = (capacity as u64 * sizeof(T)) as i32
+    grown T[] = h.alloc(bytes) as T[]
+    if grown == []:
+        return
+
+    if self.size > 0:
+        cstd::memcpy(grown as i8[], self.data as i8[], self.size as u64 * sizeof(T))
+
+    h.free(self.data as i8[])
+    self.data = grown
+    self.capacity = capacity
+
+fn reserve(capacity i32):
+    if capacity <= self.capacity:
+        return
+
+    match self.heap:
+        case some(h):
+            self.grow(h, capacity)
+            return
+        case none():
+
+    grown T[] = []
+    match Raw<T>::alloc(capacity):
+        case err():
+            return
+        case ok(ptr):
+            grown = ptr
+
+    if self.size > 0:
+        match Raw<T>::copy(grown, self.data, self.size):
+            case err():
+                Raw<T>::release(grown)
+                return
+            case ok(p):
+
+    Raw<T>::release(self.data)
+    self.data = grown
+    self.capacity = capacity

@@ -1,0 +1,74 @@
+fn bstLink(z &Map):
+    parent Maybe<&Map> = Maybe::none()
+    edge Maybe<&Map> = self.root
+    walking bool = True
+    while walking:
+        if self.missing(edge):
+            walking = False
+            continue
+        parent = edge
+        match edge:
+            case some(node):
+                if z.key < node.key:
+                    edge = node.left
+                else:
+                    edge = node.right
+            case none():
+
+    z.parent = parent
+    if self.missing(parent):
+        self.root = Maybe::some(z)
+        return
+    self.hang(parent, z)
+
+fn insertLeft(zAt Maybe<&Map>, pAt Maybe<&Map>, gAt Maybe<&Map>) Maybe<&Map>:
+    if self.isRed(self.rightOf(gAt)):
+        self.paint(pAt, False)
+        self.paint(self.rightOf(gAt), False)
+        self.paint(gAt, True)
+        return gAt
+    if self.same(self.rightOf(pAt), zAt):
+        self.rotateLeftAt(pAt)
+        zAt = pAt
+    pAt = self.parentOf(zAt)
+    gAt = self.parentOf(pAt)
+    self.paint(pAt, False)
+    self.paint(gAt, True)
+    self.rotateRightAt(gAt)
+    return Maybe::none()
+
+fn insertRight(zAt Maybe<&Map>, pAt Maybe<&Map>, gAt Maybe<&Map>) Maybe<&Map>:
+    if self.isRed(self.leftOf(gAt)):
+        self.paint(pAt, False)
+        self.paint(self.leftOf(gAt), False)
+        self.paint(gAt, True)
+        return gAt
+    if self.same(self.leftOf(pAt), zAt):
+        self.rotateRightAt(pAt)
+        zAt = pAt
+    pAt = self.parentOf(zAt)
+    gAt = self.parentOf(pAt)
+    self.paint(pAt, False)
+    self.paint(gAt, True)
+    self.rotateLeftAt(gAt)
+    return Maybe::none()
+
+fn insertFix(node &Map):
+    zAt Maybe<&Map> = Maybe::some(node)
+    fixing bool = True
+    while fixing:
+        pAt Maybe<&Map> = self.parentOf(zAt)
+        if self.missing(pAt) or self.isRed(pAt) == False:
+            fixing = False
+            continue
+        gAt Maybe<&Map> = self.parentOf(pAt)
+        if self.missing(gAt):
+            fixing = False
+            continue
+        if self.same(self.leftOf(gAt), pAt):
+            zAt = self.insertLeft(zAt, pAt, gAt)
+        else:
+            zAt = self.insertRight(zAt, pAt, gAt)
+        if self.missing(zAt):
+            fixing = False
+    self.paint(self.root, False)

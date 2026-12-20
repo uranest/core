@@ -1,0 +1,48 @@
+fn find(key K) Maybe<&Map>:
+    edge Maybe<&Map> = self.root
+    walking bool = True
+    while walking:
+        match edge:
+            case none():
+                walking = False
+            case some(node):
+                if key == node.key:
+                    return edge
+                if key < node.key:
+                    edge = node.left
+                else:
+                    edge = node.right
+    return Maybe::none()
+
+fn alloc(key K, value V) Maybe<&Map>:
+    slots Map[] = []
+    match Raw<Map>::alloc(1):
+        case err():
+            return Maybe::none()
+        case ok(p):
+            slots = p
+
+    node &Map = slots as &Map
+    node.key = key
+    node.value = value
+    node.left = Maybe::none()
+    node.right = Maybe::none()
+    node.parent = Maybe::none()
+    node.red = True
+    node.root = Maybe::none()
+    node.count = 0
+    return Maybe::some(node)
+
+fn recycle(node &Map):
+    clean(node.key)
+    clean(node.value)
+    Raw<Map>::release(&node as Map[])
+
+fn drop(edge Maybe<&Map>):
+    match edge:
+        case none():
+            return
+        case some(node):
+            self.drop(node.left)
+            self.drop(node.right)
+            self.recycle(node)

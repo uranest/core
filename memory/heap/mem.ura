@@ -1,0 +1,47 @@
+fn addChunk(need i32):
+    cap i32 = self.chunkBytes
+    if need > cap:
+        cap = need
+
+    match Raw<i8>::alloc(cap):
+        case ok(p):
+            self.chunks.push({data: p, capacity: cap, used: 0})
+        case err():
+            return
+
+fn alloc(bytes i32) i8[]:
+    if bytes <= 0:
+        return []
+
+    if !self.isArena:
+        match Raw<i8>::alloc(bytes):
+            case ok(p):
+                return p
+            case err():
+                return []
+
+    if self.chunks.size == 0:
+        self.addChunk(bytes)
+    if self.chunks.size == 0:
+        return []
+
+    i i32 = self.chunks.size - 1
+    pad i32 = (8 - (self.chunks[i].used % 8)) % 8
+    if self.chunks[i].used + pad + bytes > self.chunks[i].capacity:
+        self.addChunk(bytes)
+        i = self.chunks.size - 1
+        pad = 0
+        if self.chunks.size == 0:
+            return []
+
+    self.chunks[i].used += pad
+    start i32 = self.chunks[i].used
+    self.chunks[i].used += bytes
+    return &self.chunks[i].data[start] as i8[]
+
+// Arena: soft free — mark reusable later / ignore. Real release is
+// operator clean on the Heap (the scope that created the arena).
+fn free(data i8[]):
+    if self.isArena or data == []:
+        return
+    Raw<i8>::release(data)

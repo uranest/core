@@ -1,0 +1,46 @@
+fn submit(work fn() void):
+    group &Workers = self.handle as &Workers
+    job Job = {work: work}
+    cstd::pthread_mutex_lock(group.mutex.data)
+    group.queue.push(job)
+    group.pending += 1
+    cstd::pthread_cond_signal(group.queued.data)
+    cstd::pthread_mutex_unlock(group.mutex.data)
+
+fn wait():
+    group &Workers = self.handle as &Workers
+    cstd::pthread_mutex_lock(group.mutex.data)
+    while group.pending > 0:
+        cstd::pthread_cond_wait(group.idle.data, group.mutex.data)
+    cstd::pthread_mutex_unlock(group.mutex.data)
+
+fn close():
+    if self.workers < 1:
+        return
+
+    group &Workers = self.handle as &Workers
+    cstd::pthread_mutex_lock(group.mutex.data)
+    group.stopped = True
+    cstd::pthread_cond_broadcast(group.queued.data)
+    cstd::pthread_mutex_unlock(group.mutex.data)
+
+    n i32 = group.threads.len()
+    i i32 = 0
+    while i < n:
+        thread i8[] = group.threads[i]
+        id &u64 = thread as &u64
+        cstd::pthread_join(id, [])
+        Raw<i8>::release(thread)
+        i += 1
+
+    cstd::pthread_mutex_destroy(group.mutex.data)
+    cstd::pthread_cond_destroy(group.queued.data)
+    cstd::pthread_cond_destroy(group.idle.data)
+    clean(group.mutex)
+    clean(group.queued)
+    clean(group.idle)
+
+    clean(group.queue)
+    clean(group.threads)
+    Raw<Workers>::release(self.handle as Workers[])
+    self.workers = 0

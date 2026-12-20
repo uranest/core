@@ -1,0 +1,39 @@
+fn rotateLeftAt(edge Maybe<&Map>):
+    match edge:
+        case some(node):
+            self.rotLeft(node)
+        case none():
+
+fn rotateRightAt(edge Maybe<&Map>):
+    match edge:
+        case some(node):
+            self.rotRight(node)
+        case none():
+
+fn rotLeft(x &Map):
+    yAt Maybe<&Map> = x.right
+    if self.missing(yAt):
+        return
+    match yAt:
+        case some(y):
+            x.right = y.left
+            self.setParent(y.left, Maybe::some(x))
+            y.parent = x.parent
+            self.setChild(x.parent, x, yAt)
+            y.left = Maybe::some(x)
+            x.parent = yAt
+        case none():
+
+fn rotRight(y &Map):
+    xAt Maybe<&Map> = y.left
+    if self.missing(xAt):
+        return
+    match xAt:
+        case some(x):
+            y.left = x.right
+            self.setParent(x.right, Maybe::some(y))
+            x.parent = y.parent
+            self.setChild(y.parent, y, xAt)
+            x.right = Maybe::some(y)
+            y.parent = xAt
+        case none():

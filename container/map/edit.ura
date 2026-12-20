@@ -1,0 +1,28 @@
+fn put(key K, value V):
+    match self.find(key):
+        case some(node):
+            node.value = value
+            return
+        case none():
+
+    match self.alloc(key, value):
+        case none():
+            return
+        case some(node):
+            self.bstLink(node)
+            self.insertFix(node)
+            self.count += 1
+
+fn remove(key K) bool:
+    match self.find(key):
+        case none():
+            return False
+        case some(node):
+            self.deleteNode(node)
+            self.count -= 1
+            return True
+
+fn clear():
+    self.drop(self.root)
+    self.root = Maybe::none()
+    self.count = 0

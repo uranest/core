@@ -1,0 +1,46 @@
+struct HeapChunk:
+    data i8[]
+    capacity i32
+    used i32
+
+struct Heap:
+    chunks Array<HeapChunk>
+    chunkBytes i32
+    isArena bool
+
+    pub fn new() Heap:
+        h Heap
+        return h
+
+    pub fn arena() Heap:
+        return Heap::arena(4096)
+
+    pub fn arena(chunkBytes i32) Heap:
+        if chunkBytes < 64:
+            chunkBytes = 64
+        return {
+            chunkBytes: chunkBytes,
+            isArena: True
+        }
+
+    fn reset():
+        i i32 = 0
+        while i < self.chunks.size:
+            self.chunks[i].used = 0
+            i += 1
+
+    fn release():
+        i i32 = 0
+        while i < self.chunks.size:
+            Raw<i8>::release(self.chunks[i].data)
+            self.chunks[i].data = []
+            self.chunks[i].capacity = 0
+            self.chunks[i].used = 0
+            i += 1
+        self.chunks.clear()
+
+    use "./mem"
+
+operator clean(h &Heap):
+    if h.isArena:
+        h.release()

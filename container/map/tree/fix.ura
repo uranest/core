@@ -1,0 +1,60 @@
+fn deleteLeft(xParent Maybe<&Map>) Maybe<&Map>:
+    w Maybe<&Map> = self.rightOf(xParent)
+    if self.isRed(w):
+        self.paint(w, False)
+        self.paint(xParent, True)
+        self.rotateLeftAt(xParent)
+        w = self.rightOf(xParent)
+    if self.missing(w):
+        return xParent
+    if self.isRed(self.leftOf(w)) == False and self.isRed(self.rightOf(w)) == False:
+        self.paint(w, True)
+        return xParent
+    if self.isRed(self.rightOf(w)) == False:
+        self.paint(self.leftOf(w), False)
+        self.paint(w, True)
+        self.rotateRightAt(w)
+        w = self.rightOf(xParent)
+    self.paint(w, self.isRed(xParent))
+    self.paint(xParent, False)
+    self.paint(self.rightOf(w), False)
+    self.rotateLeftAt(xParent)
+    return self.root
+
+fn deleteRight(xParent Maybe<&Map>) Maybe<&Map>:
+    w Maybe<&Map> = self.leftOf(xParent)
+    if self.isRed(w):
+        self.paint(w, False)
+        self.paint(xParent, True)
+        self.rotateRightAt(xParent)
+        w = self.leftOf(xParent)
+    if self.missing(w):
+        return xParent
+    if self.isRed(self.rightOf(w)) == False and self.isRed(self.leftOf(w)) == False:
+        self.paint(w, True)
+        return xParent
+    if self.isRed(self.leftOf(w)) == False:
+        self.paint(self.rightOf(w), False)
+        self.paint(w, True)
+        self.rotateLeftAt(w)
+        w = self.leftOf(xParent)
+    self.paint(w, self.isRed(xParent))
+    self.paint(xParent, False)
+    self.paint(self.leftOf(w), False)
+    self.rotateRightAt(xParent)
+    return self.root
+
+fn deleteFix(node Maybe<&Map>, parentEdge Maybe<&Map>):
+    x Maybe<&Map> = node
+    xParent Maybe<&Map> = parentEdge
+    fixing bool = True
+    while fixing:
+        if self.sameRoot(x) or self.isRed(x) or self.missing(xParent):
+            fixing = False
+            continue
+        if self.sideLeft(xParent, x):
+            x = self.deleteLeft(xParent)
+        else:
+            x = self.deleteRight(xParent)
+        xParent = self.parentOf(x)
+    self.paint(x, False)

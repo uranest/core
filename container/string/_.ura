@@ -1,0 +1,14 @@
+struct String from Array<char>:
+    pub fn create(text i8[]) String:
+        result String = text
+        return result
+
+    pub fn create(n i32) String:
+        result String = $"{n}"
+        return result
+
+    use "./edit"
+    use "./view"
+
+use "./ops"
+use "./fmt"

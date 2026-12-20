@@ -1,0 +1,19 @@
+fn size() i32:
+    return self.count
+
+fn isEmpty() bool:
+    return self.count == 0
+
+fn contains(key K) bool:
+    match self.find(key):
+        case some(node):
+            return True
+        case none():
+            return False
+
+fn get(key K) Maybe<V>:
+    match self.find(key):
+        case some(node):
+            return Maybe::some(node.value)
+        case none():
+            return Maybe::none()

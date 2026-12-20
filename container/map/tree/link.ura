@@ -1,0 +1,101 @@
+fn isRed(edge Maybe<&Map>) bool:
+    match edge:
+        case some(node):
+            return node.red
+        case none():
+            return False
+
+fn missing(edge Maybe<&Map>) bool:
+    match edge:
+        case none():
+            return True
+        case some(node):
+            return False
+
+fn isNode(edge Maybe<&Map>, node &Map) bool:
+    match edge:
+        case some(item):
+            return &item == &node
+        case none():
+            return False
+
+fn same(a Maybe<&Map>, b Maybe<&Map>) bool:
+    if self.missing(a):
+        return self.missing(b)
+    match a:
+        case some(node):
+            return self.isNode(b, node)
+        case none():
+            return False
+
+fn parentOf(edge Maybe<&Map>) Maybe<&Map>:
+    found Maybe<&Map> = Maybe::none()
+    match edge:
+        case some(node):
+            found = node.parent
+        case none():
+    return found
+
+fn leftOf(edge Maybe<&Map>) Maybe<&Map>:
+    found Maybe<&Map> = Maybe::none()
+    match edge:
+        case some(node):
+            found = node.left
+        case none():
+    return found
+
+fn rightOf(edge Maybe<&Map>) Maybe<&Map>:
+    found Maybe<&Map> = Maybe::none()
+    match edge:
+        case some(node):
+            found = node.right
+        case none():
+    return found
+
+fn paint(edge Maybe<&Map>, red bool):
+    match edge:
+        case some(node):
+            node.red = red
+        case none():
+
+fn setParent(edge Maybe<&Map>, parent Maybe<&Map>):
+    match edge:
+        case some(node):
+            node.parent = parent
+        case none():
+
+fn setChild(parent Maybe<&Map>, old &Map, fresh Maybe<&Map>):
+    if self.missing(parent):
+        self.root = fresh
+        return
+    match parent:
+        case some(node):
+            if self.isNode(node.left, old):
+                node.left = fresh
+                return
+            node.right = fresh
+        case none():
+
+fn hang(parent Maybe<&Map>, z &Map):
+    match parent:
+        case some(node):
+            if z.key < node.key:
+                node.left = Maybe::some(z)
+                return
+            node.right = Maybe::some(z)
+        case none():
+
+fn onLeft(parent &Map, x Maybe<&Map>) bool:
+    if self.missing(parent.left):
+        return self.missing(x)
+    return self.same(parent.left, x)
+
+fn sameRoot(x Maybe<&Map>) bool:
+    return self.same(x, self.root)
+
+fn sideLeft(parentEdge Maybe<&Map>, x Maybe<&Map>) bool:
+    match parentEdge:
+        case some(parent):
+            return self.onLeft(parent, x)
+        case none():
+            return False

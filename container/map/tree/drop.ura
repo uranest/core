@@ -1,0 +1,64 @@
+fn transplant(u &Map, v Maybe<&Map>):
+    self.setChild(u.parent, u, v)
+    self.setParent(v, u.parent)
+
+fn minAt(node &Map) Maybe<&Map>:
+    xAt Maybe<&Map> = Maybe::some(node)
+    while self.missing(self.leftOf(xAt)) == False:
+        xAt = self.leftOf(xAt)
+    return xAt
+
+fn minAtEdge(edge Maybe<&Map>) Maybe<&Map>:
+    match edge:
+        case some(node):
+            return self.minAt(node)
+        case none():
+            return Maybe::none()
+
+fn deletePair(z &Map, y &Map, yAt Maybe<&Map>) Maybe<&Map>:
+    x Maybe<&Map> = y.right
+    if self.same(y.parent, Maybe::some(z)):
+        self.setParent(x, yAt)
+    else:
+        self.transplant(y, y.right)
+        y.right = z.right
+        self.setParent(y.right, yAt)
+    self.transplant(z, yAt)
+    y.left = z.left
+    self.setParent(y.left, yAt)
+    y.red = z.red
+    return x
+
+fn dropOne(z &Map, child Maybe<&Map>):
+    yRed bool = z.red
+    xParent Maybe<&Map> = z.parent
+    self.transplant(z, child)
+    self.recycle(z)
+    if yRed == False:
+        self.deleteFix(child, xParent)
+
+fn dropPair(z &Map):
+    yAt Maybe<&Map> = self.minAtEdge(z.right)
+    if self.missing(yAt):
+        return
+    match yAt:
+        case none():
+            return
+        case some(y):
+            yRed bool = y.red
+            xParent Maybe<&Map> = y.parent
+            if self.same(y.parent, Maybe::some(z)):
+                xParent = yAt
+            x Maybe<&Map> = self.deletePair(z, y, yAt)
+            self.recycle(z)
+            if yRed == False:
+                self.deleteFix(x, xParent)
+
+fn deleteNode(z &Map):
+    if self.missing(z.left):
+        self.dropOne(z, z.right)
+        return
+    if self.missing(z.right):
+        self.dropOne(z, z.left)
+        return
+    self.dropPair(z)

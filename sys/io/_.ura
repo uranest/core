@@ -1,0 +1,29 @@
+mod io:
+    reset i8[] = "[0m"
+    bold  i8[] = "[1m"
+    dim   i8[] = "[2m"
+    red   i8[] = "[31m"
+    green i8[] = "[32m"
+    yellow i8[] = "[33m"
+    blue  i8[] = "[34m"
+    mag   i8[] = "[35m"
+    cyan  i8[] = "[36m"
+    white i8[] = "[37m"
+
+    fn out(text i8[]):
+        cstd::dprintf(1, "%s", text)
+
+    fn err(text i8[]):
+        cstd::dprintf(2, "%s", text)
+
+    fn readline() String:
+        line String
+        slot i8
+        while True:
+            n i64 = cstd::read(0, &slot as i8[], 1)
+            if n != 1:
+                break
+            if slot == ('\n' as i8):
+                break
+            line.push(slot as char)
+        return line

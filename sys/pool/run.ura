@@ -1,0 +1,26 @@
+fn worker(arg i8[]) i8[]:
+    group &Workers = arg as &Workers
+    while True:
+        cstd::pthread_mutex_lock(group.mutex.data)
+        while True:
+            if group.queue.len() > 0:
+                break
+            if group.stopped:
+                break
+            cstd::pthread_cond_wait(group.queued.data, group.mutex.data)
+
+        if group.queue.len() == 0:
+            cstd::pthread_mutex_unlock(group.mutex.data)
+            return []
+
+        job Job = group.queue.pop()
+        cstd::pthread_mutex_unlock(group.mutex.data)
+
+        work fn() void = job.work
+        work()
+
+        cstd::pthread_mutex_lock(group.mutex.data)
+        group.pending -= 1
+        cstd::pthread_cond_broadcast(group.idle.data)
+        cstd::pthread_mutex_unlock(group.mutex.data)
+    return []

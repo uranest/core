@@ -1,0 +1,64 @@
+pub fn create(workers i32) Pool:
+    empty Pool
+    if workers < 1:
+        workers = 1
+
+    handle i8[] = []
+    match Raw<Workers>::alloc(1):
+        case err():
+            return empty
+        case ok(slots):
+            handle = slots as i8[]
+
+    group &Workers = handle as &Workers
+
+    group.mutex.resize(lockSize)
+    if group.mutex.data == []:
+        Raw<Workers>::release(handle as Workers[])
+        return empty
+
+    group.queued.resize(wakeSize)
+    if group.queued.data == []:
+        clean(group.mutex)
+        Raw<Workers>::release(handle as Workers[])
+        return empty
+
+    group.idle.resize(wakeSize)
+    if group.idle.data == []:
+        clean(group.queued)
+        clean(group.mutex)
+        Raw<Workers>::release(handle as Workers[])
+        return empty
+
+    group.pending = 0
+    group.stopped = False
+    cstd::pthread_mutex_init(group.mutex.data, [])
+    cstd::pthread_cond_init(group.queued.data, [])
+    cstd::pthread_cond_init(group.idle.data, [])
+
+    started i32 = 0
+    while started < workers:
+        thread i8[] = []
+        match Raw<i8>::alloc(threadSize):
+            case err():
+                break
+            case ok(p):
+                thread = p
+        cstd::pthread_create(thread, [], worker as i8[], handle)
+        group.threads.push(thread)
+        started += 1
+
+    if started < 1:
+        cstd::pthread_mutex_destroy(group.mutex.data)
+        cstd::pthread_cond_destroy(group.queued.data)
+        cstd::pthread_cond_destroy(group.idle.data)
+        clean(group.mutex)
+        clean(group.queued)
+        clean(group.idle)
+        Raw<Workers>::release(handle as Workers[])
+        return empty
+
+    return {handle: handle, workers: started}
+
+fn size() i32:
+    return self.workers

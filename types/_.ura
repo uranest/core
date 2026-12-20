@@ -15,3 +15,8 @@ template<T>:
     spec Mem:
         ok(ptr T[])
         err()
+
+// OS failures become the text inside Promise::fail.
+fn errnoText(call String) String:
+    reason String = String::create(cstd::strerror(cstd::errno()))
+    return $"{call}: {reason}"

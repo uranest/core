@@ -1,0 +1,8 @@
+fn size() i32:
+    return self.inner.size()
+
+fn isEmpty() bool:
+    return self.inner.isEmpty()
+
+fn contains(value T) bool:
+    return self.inner.contains(value)

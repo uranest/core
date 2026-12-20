@@ -1,0 +1,27 @@
+fn at(index i32) T:
+    value T
+    if index >= 0 and index < self.size:
+        value = self.data[index]
+    return value
+
+fn first() &T:
+    return &self.data[0]
+
+fn last() &T:
+    return &self.data[self.size - 1]
+
+fn front() T:
+    return self.data[0]
+
+fn back() T:
+    return self.data[self.size - 1]
+
+// a.size and a.size() are the same number
+fn size() i32:
+    return self.size
+
+fn len() i32:
+    return self.size
+
+fn isEmpty() bool:
+    return self.size == 0

@@ -1,0 +1,8 @@
+fn add(value T):
+    self.inner.put(value, True)
+
+fn remove(value T) bool:
+    return self.inner.remove(value)
+
+fn clear():
+    self.inner.clear()

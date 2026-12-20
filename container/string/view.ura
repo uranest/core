@@ -1,0 +1,82 @@
+fn chars() i8[]:
+    return self.data as i8[]
+
+fn find(text i8[]) i32:
+    needle i32 = cstd::strlen(text) as i32
+    if needle == 0:
+        return 0
+    if needle > self.size:
+        return -1
+    i i32 = 0
+    while i <= self.size - needle:
+        j i32 = 0
+        while j < needle and self.data[i + j] == (text[j] as char):
+            j += 1
+        if j == needle:
+            return i
+        i += 1
+    return -1
+
+fn contains(text i8[]) bool:
+    return self.find(text) >= 0
+
+fn startsWith(text i8[]) bool:
+    needle i32 = cstd::strlen(text) as i32
+    if needle > self.size:
+        return False
+    i i32 = 0
+    while i < needle:
+        if self.data[i] != (text[i] as char):
+            return False
+        i += 1
+    return True
+
+fn endsWith(text i8[]) bool:
+    needle i32 = cstd::strlen(text) as i32
+    if needle > self.size:
+        return False
+    start i32 = self.size - needle
+    i i32 = 0
+    while i < needle:
+        if self.data[start + i] != (text[i] as char):
+            return False
+        i += 1
+    return True
+
+fn compare(other &String) i32:
+    n i32 = self.size
+    if other.size < n:
+        n = other.size
+    i i32 = 0
+    while i < n:
+        a i32 = self.data[i] as i32
+        b i32 = other.data[i] as i32
+        if a < b:
+            return -1
+        if a > b:
+            return 1
+        i += 1
+    if self.size < other.size:
+        return -1
+    if self.size > other.size:
+        return 1
+    return 0
+
+fn toInt() i32:
+    if self.size == 0:
+        return 0
+    i i32 = 0
+    negative bool = False
+    if self.data[0] == '-':
+        negative = True
+        i = 1
+    value i32 = 0
+    while i < self.size:
+        c char = self.data[i]
+        if c < '0' or c > '9':
+            break
+        value = value * 10 + (c as i32 - '0' as i32)
+        i += 1
+    if negative:
+        return -value
+    return value

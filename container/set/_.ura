@@ -1,0 +1,14 @@
+// Set<T> — thin wrapper over Map<T, bool> (RBT).
+
+template<T>:
+    struct Set:
+        inner Map<T, bool>
+
+        pub fn create() Set:
+            return {inner: Map<T, bool>::create()}
+
+        use "./edit"
+        use "./view"
+
+    operator clean (s &Set<T>):
+        s.clear()

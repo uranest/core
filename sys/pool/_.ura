@@ -1,0 +1,31 @@
+// Pool — @run body is a job. Workers via cstd pthread + fn() void.
+
+link "pthread"
+
+threadSize i32 = 8
+lockSize i32 = 40
+wakeSize i32 = 48
+
+struct Job:
+    work fn() void
+
+struct Workers:
+    mutex Array<i8>
+    queued Array<i8>
+    idle Array<i8>
+    queue Array<Job>
+    pending i32
+    stopped bool
+    threads Array<i8[]>
+
+struct Pool:
+    handle i8[]
+    workers i32
+
+    use "./make"
+    use "./work"
+
+use "./run"
+
+operator clean (self &Pool):
+    self.close()

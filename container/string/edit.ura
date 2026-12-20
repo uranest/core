@@ -1,0 +1,113 @@
+fn push(letter char):
+    if self.size + 2 > self.capacity:
+        self.reserve(self.capacity * 2 + 2)
+    self.data[self.size] = letter
+    self.size += 1
+
+fn pop() char:
+    letter char
+    if self.size == 0:
+        return letter
+    self.size -= 1
+    letter = self.data[self.size]
+    self.data[self.size] = 0 as char
+    return letter
+
+fn join(text i8[]):
+    count i32 = cstd::strlen(text) as i32
+    i i32 = 0
+    while i < count:
+        self.push(text[i] as char)
+        i += 1
+
+fn upper() String:
+    result String = self
+    i i32 = 0
+    while i < result.size:
+        c char = result.data[i]
+        if c >= 'a' and c <= 'z':
+            result.data[i] = (c as i32 - 32) as char
+        i += 1
+    return result
+
+fn lower() String:
+    result String = self
+    i i32 = 0
+    while i < result.size:
+        c char = result.data[i]
+        if c >= 'A' and c <= 'Z':
+            result.data[i] = (c as i32 + 32) as char
+        i += 1
+    return result
+
+fn substr(start i32, count i32) String:
+    result String
+    if start < 0 or count <= 0 or start >= self.size:
+        return result
+    end i32 = start + count
+    if end > self.size:
+        end = self.size
+    i i32 = start
+    while i < end:
+        result.push(self.data[i])
+        i += 1
+    return result
+
+fn trim() String:
+    result String
+    if self.size == 0:
+        return result
+    start i32 = 0
+    while start < self.size:
+        c char = self.data[start]
+        space bool = c == ' ' or c == '\t' or c == '\n' or c == '\r'
+        if not space:
+            break
+        start += 1
+    end i32 = self.size
+    while end > start:
+        c char = self.data[end - 1]
+        space bool = c == ' ' or c == '\t' or c == '\n' or c == '\r'
+        if not space:
+            break
+        end -= 1
+    i i32 = start
+    while i < end:
+        result.push(self.data[i])
+        i += 1
+    return result
+
+fn replace(old i8[], new i8[]) String:
+    result String
+    needle i32 = cstd::strlen(old) as i32
+    if needle == 0:
+        result = self
+        return result
+    i i32 = 0
+    while i < self.size:
+        found bool = False
+        if i + needle <= self.size:
+            j i32 = 0
+            while j < needle and self.data[i + j] == (old[j] as char):
+                j += 1
+            found = j == needle
+        if found:
+            result.join(new)
+            i += needle
+        else:
+            result.push(self.data[i])
+            i += 1
+    return result
+
+fn repeat(times i32) String:
+    result String
+    if times <= 0 or self.size == 0:
+        return result
+    n i32 = 0
+    while n < times:
+        i i32 = 0
+        while i < self.size:
+            result.push(self.data[i])
+            i += 1
+        n += 1
+    return result

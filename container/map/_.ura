@@ -1,0 +1,31 @@
+// Map<K,V> — red-black tree. Links are Maybe node pointers.
+// K needs operator < and ==.
+
+template<K, V>:
+    struct Map:
+        key    K
+        value  V
+        left   Maybe<&Map>
+        right  Maybe<&Map>
+        parent Maybe<&Map>
+        red    bool
+        root   Maybe<&Map>
+        count  i32
+
+        pub fn create() Map:
+            empty Map
+            empty.root = Maybe::none()
+            empty.count = 0
+            empty.left = Maybe::none()
+            empty.right = Maybe::none()
+            empty.parent = Maybe::none()
+            empty.red = False
+            return empty
+
+        use "./mem"
+        use "./edit"
+        use "./view"
+        use "./tree"
+
+    operator clean (m &Map<K, V>):
+        m.clear()

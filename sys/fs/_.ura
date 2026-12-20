@@ -1,0 +1,19 @@
+struct File:
+    path String
+    fd i32
+    live bool
+    pub mode i32 = cstd::S_IRUSR | cstd::S_IWUSR
+
+    use "./open"
+    use "./io"
+
+operator = (left &File, right &File):
+    left.close()
+    left.path = right.path
+    left.fd = right.fd
+    left.live = right.live
+    right.fd = -1
+    right.live = False
+
+operator clean (file &File):
+    file.close()
