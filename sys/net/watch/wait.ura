@@ -1,0 +1,33 @@
+fn wait(timeout i32) Promise<Array<i32>>:
+    ready Array<i32>
+    count i32 = self.fds.size
+    if count <= 0:
+        return Promise::ok(ready)
+
+    slots cstd::pollfd[] = match Raw<cstd::pollfd>::alloc(count):
+                           case err():
+                               return Promise::fail("watch: out of memory\n")
+                           case ok(p):
+                               p
+
+    for i in Range::new(0, count):
+        slots[i].fd = self.fds[i]
+        slots[i].events = cstd::POLLIN
+        slots[i].revents = 0
+
+    got i32 = cstd::poll(slots, count, timeout)
+    if got < 0:
+        Raw<cstd::pollfd>::release(slots)
+        if cstd::errno() == cstd::EINTR:
+            return Promise::ok(ready)
+        return Promise::fail(errnoText("poll"))
+
+    for i in Range::new(0, count):
+        bits i16 = slots[i].revents
+        if bits == 0:
+            continue
+        if (bits & cstd::POLLIN) != 0 or (bits & cstd::POLLERR) != 0 or (bits & cstd::POLLHUP) != 0 or (bits & cstd::POLLNVAL) != 0:
+            ready.push(slots[i].fd)
+
+    Raw<cstd::pollfd>::release(slots)
+    return Promise::ok(ready)

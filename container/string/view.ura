@@ -73,3 +73,32 @@ template<T>:
             return -value
         return value
 
+fn hex() i64:
+    if self.size == 0:
+        return 0
+    start i32 = 0
+    while start < self.size:
+        c char = self.data[start]
+        space bool = c == ' ' or c == '\t' or c == '\n' or c == '\r'
+        if not space:
+            break
+        start += 1
+    if start + 1 < self.size and self.data[start] == '0':
+        mark char = self.data[start + 1]
+        if mark == 'x' or mark == 'X':
+            start += 2
+    value i64 = 0
+    for i in Range::new(start, self.size):
+        letter char = self.data[i]
+        digit i32 = -1
+        if letter >= '0' and letter <= '9':
+            digit = (letter as i32) - ('0' as i32)
+        elif letter >= 'a' and letter <= 'f':
+            digit = (letter as i32) - ('a' as i32) + 10
+        elif letter >= 'A' and letter <= 'F':
+            digit = (letter as i32) - ('A' as i32) + 10
+        if digit < 0:
+            break
+        value = value * 16 + (digit as i64)
+    return value
+

@@ -1,8 +1,18 @@
+fn room(need i32) bool:
+    if need > self.capacity:
+        self.reserve(need)
+    return need <= self.capacity
+
+fn endText():
+    if self.capacity > 0:
+        self.data[self.size] = 0 as char
+
 fn push(letter char):
-    if self.size + 2 > self.capacity:
-        self.reserve(self.capacity * 2 + 2)
+    if not self.room(self.size + 2):
+        return
     self.data[self.size] = letter
     self.size += 1
+    self.endText()
 
 fn pop() char:
     letter char
@@ -10,13 +20,44 @@ fn pop() char:
         return letter
     self.size -= 1
     letter = self.data[self.size]
-    self.data[self.size] = 0 as char
+    self.endText()
     return letter
+
+fn putBytes(src i8[], count i32):
+    self.size = 0
+    if count <= 0 or src == []:
+        self.endText()
+        return
+    if not self.room(count + 1):
+        return
+    cstd::memcpy(self.data as i8[], src, count as u64)
+    self.size = count
+    self.endText()
+
+fn appendBytes(src i8[], count i32):
+    if count <= 0 or src == []:
+        return
+    need i32 = self.size + count + 1
+    if not self.room(need):
+        return
+    cstd::memcpy((&self.data[self.size]) as i8[], src, count as u64)
+    self.size += count
+    self.endText()
+
+fn appendAt(text &String, start i32, count i32):
+    if start < 0 or count <= 0 or start >= text.size:
+        return
+    end i32 = start + count
+    if end > text.size:
+        end = text.size
+    self.appendBytes((&text.data[start]) as i8[], end - start)
+
+fn append(text &String):
+    self.appendBytes(text.data as i8[], text.size)
 
 fn join(text i8[]):
     count i32 = cstd::strlen(text) as i32
-    for i in Range::new(0, count):
-        self.push(text[i] as char)
+    self.appendBytes(text, count)
 
 fn upper() String:
     result String = self
@@ -41,8 +82,7 @@ fn substr(start i32, count i32) String:
     end i32 = start + count
     if end > self.size:
         end = self.size
-    for i in Range::new(start, end):
-        result.push(self.data[i])
+    result.putBytes((&self.data[start]) as i8[], end - start)
     return result
 
 fn trim() String:
@@ -63,8 +103,7 @@ fn trim() String:
         if not space:
             break
         end -= 1
-    for i in Range::new(start, end):
-        result.push(self.data[i])
+    result.putBytes((&self.data[start]) as i8[], end - start)
     return result
 
 fn replace(old i8[], new i8[]) String:
@@ -93,7 +132,7 @@ fn repeat(times i32) String:
     result String
     if times <= 0 or self.size == 0:
         return result
+    result.reserve(self.size * times + 1)
     for n in Range::new(0, times):
-        for i in Range::new(0, self.size):
-            result.push(self.data[i])
+        result.append(self)
     return result

@@ -1,0 +1,43 @@
+// Mutex and Cond hide the OS lock. Callers use lock/unlock/wait/signal.
+
+link "pthread"
+
+struct Mutex:
+    data i8[]
+    ready bool
+
+    use "./mutex"
+
+struct Cond:
+    data i8[]
+    ready bool
+
+    use "./cond"
+
+operator = (left &Mutex, right &Mutex):
+    same bool = left.data == right.data
+    if same:
+        return
+    if left.ready:
+        left.close()
+    left.data = right.data
+    left.ready = right.ready
+    right.data = []
+    right.ready = False
+
+operator clean (gate &Mutex):
+    gate.close()
+
+operator = (left &Cond, right &Cond):
+    same bool = left.data == right.data
+    if same:
+        return
+    if left.ready:
+        left.close()
+    left.data = right.data
+    left.ready = right.ready
+    right.data = []
+    right.ready = False
+
+operator clean (wake &Cond):
+    wake.close()

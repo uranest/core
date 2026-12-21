@@ -1,0 +1,46 @@
+pub fn new() Cond:
+    empty Cond
+    @if os == "windows":
+        empty.ready = True
+        return empty
+    @else:
+        data i8[] = cstd::calloc(1 as u64, 48 as u64)
+        if data == []:
+            return empty
+        if cstd::pthread_cond_init(data, []) != 0:
+            cstd::free(data)
+            return empty
+        return {data: data, ready: True}
+    @end
+
+fn wait(gate &Mutex):
+    if not self.ready:
+        return
+    @if os != "windows":
+        cstd::pthread_cond_wait(self.data, gate.data)
+    @end
+
+fn signal():
+    if not self.ready:
+        return
+    @if os != "windows":
+        cstd::pthread_cond_signal(self.data)
+    @end
+
+fn broadcast():
+    if not self.ready:
+        return
+    @if os != "windows":
+        cstd::pthread_cond_broadcast(self.data)
+    @end
+
+fn close():
+    if not self.ready:
+        return
+    @if os != "windows":
+        if self.data != []:
+            cstd::pthread_cond_destroy(self.data)
+            cstd::free(self.data)
+    @end
+    self.data = []
+    self.ready = False

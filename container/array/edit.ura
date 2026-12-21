@@ -1,12 +1,16 @@
 fn push(value T):
     if self.size == self.capacity:
         self.reserve(self.size * 2 + 2)
+    if self.size == self.capacity:
+        return
     self.data[self.size] = value
     self.size += 1
 
 fn insert(index i32, value T):
     if self.size == self.capacity:
         self.reserve(self.size * 2 + 2)
+    if self.size == self.capacity:
+        return
 
     for i in Range::new(self.size, index):
         self.data[i] = self.data[i - 1]
@@ -36,7 +40,10 @@ fn pop() T:
     return self.pop(self.size - 1)
 
 fn resize(size i32):
-    self.reserve(size)
+    if size > self.capacity:
+        self.reserve(size)
+    if size > self.capacity:
+        size = self.capacity
     while self.size > size:
         self.size -= 1
         clean(self.data[self.size])

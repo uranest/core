@@ -1,8 +1,55 @@
+fn wouldBlock() bool:
+    code i32 = cstd::errno()
+    if code == cstd::EAGAIN:
+        return True
+    if code == cstd::EINTR:
+        return True
+    return False
+
+fn nonblock() Status:
+    flags i32 = cstd::fcntl(self.fd, cstd::F_GETFL)
+    if flags < 0:
+        return Status::fail(errnoText("fcntl"))
+    if cstd::fcntl(self.fd, cstd::F_SETFL, flags | cstd::O_NONBLOCK) < 0:
+        return Status::fail(errnoText("fcntl"))
+    return Status::ok()
+
 fn send(text String) Promise<i64>:
     count i64 = cstd::send(self.fd, text.data, text.size as u64, 0)
     if count < 0:
+        if self.wouldBlock():
+            return Promise::pending()
         return Promise::fail(errnoText("send"))
     return Promise::ok(count)
+
+fn sendAll(text String) Status:
+    sent i32 = 0
+    while sent < text.size:
+        left i32 = text.size - sent
+        count i64 = cstd::send(self.fd, (&text.data[sent]) as char[], left as u64, 0)
+        blocked bool = False
+        if count < 0:
+            if self.wouldBlock():
+                blocked = True
+            else:
+                return Status::fail(errnoText("send"))
+        else:
+            if count <= 0:
+                return Status::fail("send: closed\n")
+            sent += count as i32
+        if not blocked:
+            continue
+        waited Promise<i16> = self.poll(cstd::POLLOUT, 30000)
+        ready i16 = match waited:
+                     case fail(e):
+                         return Status::fail(e)
+                     case pending():
+                         return Status::fail("send: poll pending\n")
+                     case ok(got):
+                         got
+        if ready == 0:
+            return Status::fail("send: timeout\n")
+    return Status::ok()
 
 fn recv(size i32) Promise<String>:
     text String
@@ -10,6 +57,8 @@ fn recv(size i32) Promise<String>:
 
     count i64 = cstd::recv(self.fd, text.data, size as u64, 0)
     if count < 0:
+        if self.wouldBlock():
+            return Promise::pending()
         return Promise::fail(errnoText("recv"))
 
     text.resize(count as i32)

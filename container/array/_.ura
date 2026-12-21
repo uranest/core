@@ -12,7 +12,10 @@ template<T>:
     operator = (left &Array<T>, right &Array<T>):
         left.reserve(right.size)
         while left.size < right.size:
+            was i32 = left.size
             left.push(right.data[left.size])
+            if left.size == was:
+                return
 
     operator [] (list &Array<T>, index i32) &T:
         return &list.data[index]
@@ -22,6 +25,8 @@ template<T>:
             return
         if index >= list.size:
             list.resize(index + 1)
+        if index >= list.size:
+            return
         list.data[index] = value
 
     operator []= (list &Array<T>, index i64, value T):
@@ -30,6 +35,8 @@ template<T>:
         at i32 = index as i32
         if at >= list.size:
             list.resize(at + 1)
+        if at >= list.size:
+            return
         list.data[at] = value
 
     operator in (list &Array<T>, i &i32, item &T) bool:

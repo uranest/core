@@ -14,10 +14,25 @@ fn find(key K) Maybe<&Map>:
                     edge = node.right
     return Maybe::none()
 
+fn nodeBytes() i32:
+    bytes u64 = sizeof(Map)
+    return bytes as i32
+
 fn alloc(key K, value V) Maybe<&Map>:
-    slots Map[] = match Raw<Map>::alloc(1):
-                  case err(): return Maybe::none()
-                  case ok(p): p
+    slots Map[] = []
+    match self.heap:
+        case some(h):
+            raw i8[] = h.alloc(self.nodeBytes())
+            if raw == []:
+                return Maybe::none()
+            slots = raw as Map[]
+        case none():
+            slots = match Raw<Map>::alloc(1):
+                    case err():
+                        empty Map[] = []
+                        return Maybe::none()
+                    case ok(p):
+                        p
 
     node &Map = slots as &Map
     node.key = key
@@ -28,12 +43,17 @@ fn alloc(key K, value V) Maybe<&Map>:
     node.red = True
     node.root = Maybe::none()
     node.count = 0
+    node.heap = self.heap
     return Maybe::some(node)
 
 fn recycle(node &Map):
     clean(node.key)
     clean(node.value)
-    Raw<Map>::release(&node as Map[])
+    match self.heap:
+        case some(h):
+            h.free(&node as i8[])
+        case none():
+            Raw<Map>::release(&node as Map[])
 
 fn drop(edge Maybe<&Map>):
     match edge:

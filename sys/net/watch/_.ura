@@ -1,0 +1,21 @@
+struct Watch:
+    fds Array<i32>
+
+    fn add(fd i32):
+        if fd < 0:
+            return
+        for i in Range::new(0, self.fds.size):
+            if self.fds[i] == fd:
+                return
+        self.fds.push(fd)
+
+    fn drop(fd i32):
+        for i in Range::new(0, self.fds.size):
+            if self.fds[i] == fd:
+                self.fds.remove(i)
+                return
+
+    use "./wait"
+
+operator = (left &Watch, right &Watch):
+    left.fds = right.fds

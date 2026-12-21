@@ -9,11 +9,11 @@ fn submit(work fn() void):
 
     group &Workers = self.handle as &Workers
     job Job = {work: work}
-    cstd::pthread_mutex_lock(group.mutex.data)
+    group.mutex.lock()
     group.queue.push(job)
     group.pending += 1
-    cstd::pthread_cond_signal(group.queued.data)
-    cstd::pthread_mutex_unlock(group.mutex.data)
+    group.queued.signal()
+    group.mutex.unlock()
 
 fn wait():
     if self.proc:
@@ -23,10 +23,10 @@ fn wait():
         return
 
     group &Workers = self.handle as &Workers
-    cstd::pthread_mutex_lock(group.mutex.data)
+    group.mutex.lock()
     while group.pending > 0:
-        cstd::pthread_cond_wait(group.idle.data, group.mutex.data)
-    cstd::pthread_mutex_unlock(group.mutex.data)
+        group.idle.wait(&group.mutex)
+    group.mutex.unlock()
 
 fn close():
     if self.workers < 1:
@@ -43,24 +43,18 @@ fn close():
         return
 
     group &Workers = self.handle as &Workers
-    cstd::pthread_mutex_lock(group.mutex.data)
+    group.mutex.lock()
     group.stopped = True
-    cstd::pthread_cond_broadcast(group.queued.data)
-    cstd::pthread_mutex_unlock(group.mutex.data)
+    group.queued.broadcast()
+    group.mutex.unlock()
 
     n i32 = group.threads.len()
     for i in Range::new(0, n):
-        thread i8[] = group.threads[i]
-        id &u64 = thread as &u64
-        cstd::pthread_join(id, [])
-        Raw<i8>::release(thread)
+        group.threads[i].join()
 
-    cstd::pthread_mutex_destroy(group.mutex.data)
-    cstd::pthread_cond_destroy(group.queued.data)
-    cstd::pthread_cond_destroy(group.idle.data)
-    clean(group.mutex)
-    clean(group.queued)
-    clean(group.idle)
+    group.mutex.close()
+    group.queued.close()
+    group.idle.close()
 
     clean(group.queue)
     clean(group.threads)

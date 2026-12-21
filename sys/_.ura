@@ -1,5 +1,7 @@
 use "./io"
 use "./os"
+use "./sync"
+use "./thread"
 use "./pool"
 use "./fs"
 use "./net"

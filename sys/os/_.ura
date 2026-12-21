@@ -9,3 +9,12 @@ mod os:
 
     argc i32 = ura::argc
     argv Strings = os::args()
+
+    fn cpuCount() i32:
+        n i64 = 1
+        @if os != "windows":
+            n = cstd::sysconf(cstd::SC_NPROCESSORS_ONLN)
+        @end
+        if n < 1:
+            return 1
+        return n as i32

@@ -14,7 +14,33 @@ mod io:
         cstd::dprintf(1, "%s", text)
 
     fn err(text i8[]):
-        cstd::dprintf(2, "%s", text)
+        io::writeLine(2, io::red, text)
+
+    fn info(text i8[]):
+        io::writeLine(1, io::cyan, text)
+
+    fn warn(text i8[]):
+        io::writeLine(2, io::yellow, text)
+
+    fn isTerm(fd i32) bool:
+        @if os == "windows":
+            return cstd::_isatty(fd) != 0
+        @else:
+            return cstd::isatty(fd) == 1
+        @end
+
+    fn writeLine(fd i32, color i8[], text i8[]):
+        tty bool = io::isTerm(fd)
+        if tty:
+            cstd::dprintf(fd, "%s", color)
+        cstd::dprintf(fd, "%s", text)
+        line String = text
+        n i32 = line.size
+        ends bool = n > 0 and line[n - 1] == '\n'
+        if not ends:
+            cstd::dprintf(fd, "\n")
+        if tty:
+            cstd::dprintf(fd, "%s", io::reset)
 
     fn readline() String:
         line String

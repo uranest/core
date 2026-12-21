@@ -15,46 +15,46 @@ pub fn thread(workers i32) Pool:
 
     group &Workers = handle as &Workers
 
-    group.mutex.resize(lockSize)
-    if group.mutex.data == []:
+    group.mutex = Mutex::new()
+    if not group.mutex.ready:
         Raw<Workers>::release(handle as Workers[])
         return empty
 
-    group.queued.resize(wakeSize)
-    if group.queued.data == []:
-        clean(group.mutex)
+    group.queued = Cond::new()
+    if not group.queued.ready:
+        group.mutex.close()
         Raw<Workers>::release(handle as Workers[])
         return empty
 
-    group.idle.resize(wakeSize)
-    if group.idle.data == []:
-        clean(group.queued)
-        clean(group.mutex)
+    group.idle = Cond::new()
+    if not group.idle.ready:
+        group.queued.close()
+        group.mutex.close()
         Raw<Workers>::release(handle as Workers[])
         return empty
 
     group.pending = 0
     group.stopped = False
-    cstd::pthread_mutex_init(group.mutex.data, [])
-    cstd::pthread_cond_init(group.queued.data, [])
-    cstd::pthread_cond_init(group.idle.data, [])
 
     started i32 = 0
     while started < workers:
-        thread i8[] = match Raw<i8>::alloc(threadSize):
-                      case err(): break
-                      case ok(p): p
-        cstd::pthread_create(thread, [], worker as i8[], handle)
-        group.threads.push(thread)
+        worker Thread
+        match Thread::start(poolWorker, handle):
+            case fail(_):
+                break
+            case pending():
+                break
+            case ok(got):
+                worker = got
+        if not worker.live:
+            break
+        group.threads.push(worker)
         started += 1
 
     if started < 1:
-        cstd::pthread_mutex_destroy(group.mutex.data)
-        cstd::pthread_cond_destroy(group.queued.data)
-        cstd::pthread_cond_destroy(group.idle.data)
-        clean(group.mutex)
-        clean(group.queued)
-        clean(group.idle)
+        group.mutex.close()
+        group.queued.close()
+        group.idle.close()
         Raw<Workers>::release(handle as Workers[])
         return empty
 

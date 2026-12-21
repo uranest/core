@@ -7,9 +7,15 @@ struct Heap:
     chunks Array<HeapChunk>
     chunkBytes i32
     isArena bool
+    cursor i32
+    held i32
+    limit i32
+    lock Mutex
+    bare bool
 
     pub fn new() Heap:
         h Heap
+        h.lock = Mutex::new()
         return h
 
     pub fn arena() Heap:
@@ -18,25 +24,68 @@ struct Heap:
     pub fn arena(chunkBytes i32) Heap:
         if chunkBytes < 64:
             chunkBytes = 64
-        return {
-            chunkBytes: chunkBytes,
-            isArena: True
-        }
+        h Heap
+        h.chunkBytes = chunkBytes
+        h.isArena = True
+        h.lock = Mutex::new()
+        return h
+
+    fn hold():
+        if self.bare:
+            return
+        if not self.lock.ready:
+            self.lock = Mutex::new()
+        self.lock.lock()
+
+    fn drop():
+        if self.bare:
+            return
+        self.lock.unlock()
+
+    fn cap(bytes i32):
+        if bytes < 0:
+            bytes = 0
+        self.hold()
+        self.limit = bytes
+        self.drop()
 
     fn reset():
+        self.hold()
         for i in Range::new(0, self.chunks.size):
             self.chunks[i].used = 0
+        self.cursor = 0
+        self.drop()
 
     fn release():
+        self.hold()
         for i in Range::new(0, self.chunks.size):
             Raw<i8>::release(self.chunks[i].data)
             self.chunks[i].data = []
             self.chunks[i].capacity = 0
             self.chunks[i].used = 0
         self.chunks.clear()
+        self.cursor = 0
+        self.held = 0
+        self.drop()
 
     use "./mem"
+
+operator = (left &Heap, right &Heap):
+    left.release()
+    left.chunks = right.chunks
+    left.chunkBytes = right.chunkBytes
+    left.isArena = right.isArena
+    left.cursor = right.cursor
+    left.held = right.held
+    left.limit = right.limit
+    left.lock = right.lock
+    left.bare = right.bare
+    right.chunks.size = 0
+    right.cursor = 0
+    right.held = 0
+    right.isArena = False
 
 operator clean(h &Heap):
     if h.isArena:
         h.release()
+    h.lock.close()

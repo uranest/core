@@ -109,6 +109,8 @@ container/
 sys/
   io/                 out, err, readline
   os/                 argc, argv
+  sync/               Mutex, Cond
+  thread/             Thread
   pool/               Pool, methods in new/work/proc/run
   fs/                 File, Stat, methods in open/io; mod fs
   net/                Address, Socket, Server
@@ -123,16 +125,18 @@ sys/
 | array | `use "@/core"` | `Array<T>`, `push`, `insert`, `pop`, `first`, `last`, `size`, `reverse`, `[i]` | grows by `size * 2 + 2` |
 | map | `use "@/core"` | `Map<K,V>`, `put`, `get`, `keys`, `order`, `remove`, `contains`, `clear`, `=` | red-black tree; K needs `<` and `==`; `keys` is sorted; `order` is insertion order; `=` copies every entry |
 | set | `use "@/core"` | `Set<T>`, `add`, `remove`, `contains`, `clear`, `=` | thin on `Map<T, bool>`; `=` copies every value |
-| string | `use "@/core"` | `String`, `String::new`, `+`, `upper`, `trim`, `find`, `replace`, `substr` | `struct String from Array<char>` |
+| string | `use "@/core"` | `String`, `String::new`, `+`, `upper`, `trim`, `find`, `replace`, `substr`, `to<T>()`, `hex()`, `hexText(n)` | `struct String from Array<char>`; `hex` reads hex digits, `hexText` writes them |
 | range | `use "@/core"` | `Range::new(0, 10)`, `Range::new(0, 10, 2)` | counts down when `stop < start` |
 | types | `use "@/core"` | `Maybe<T>`, `Promise<T>`, `Status`, `errnoText`, `max::i32Type`, `min::i32Type` | `Promise` is `pending`, `ok(value)`, or `fail`. `Status` is `pending`, `ok()`, or `fail`. `max` / `min` hold each integer width's edges |
 | fs | `use "@/core"` | `File::open`, `File::new`, `File::append`, `fs::mkdir`, `fs::exists`, `fs::isFile`, `fs::isDir`, `Stat::new` | methods return `Promise` |
-| net | `use "@/core"` | `Address`, `Socket`, `Server` | TCP helpers |
+| net | `use "@/core"` | `Address`, `Socket`, `Server`, `Watch` | TCP helpers; `Watch` polls many fds |
 | time | `use "@/core"` | `time::Clock`, `time::sleep`, `time::now` | `mod time` |
 | process | `use "@/core"` | `Process::new`, `run`, `env::get` | `fork` / wait wrappers |
 | os | `use "@/core"` | `os::argc`, `os::argv` | `mod os`; `argv` is an `Array<String>` |
-| io | `use "@/core"` | `io::out(text)`, `io::err(text)`, `io::readline()` | `mod io`, over `cstd::dprintf` / `cstd::read` |
+| io | `use "@/core"` | `io::out(text)`, `io::info(text)`, `io::warn(text)`, `io::err(text)`, `io::readline()` | `mod io`; `info`/`warn`/`err` write a colored line on a tty |
 | memory | `use "@/core"` | `Raw<T>`, `Heap::new`, `Heap::arena` | `Raw` allocates; `Heap::arena` is the bump heap |
+| sync | `use "@/core"` | `Mutex::new`, `lock`, `unlock`, `tryLock`, `Cond::new`, `wait`, `signal`, `broadcast` | OS lock hidden behind Ura types |
+| thread | `use "@/core"` | `Thread::start`, `join` | one OS thread |
 | pool | `use "@/core"` | `Pool::thread`, `Pool::process`, `submit`, `wait`, `close` | threads or forked children |
 
 <details>
@@ -201,7 +205,8 @@ Every `Array<char>` method works on a `String` too, including in-place `reverse(
 | `file.write(text)` | `Promise<i32>` |
 | `file.close()` | close the handle |
 | `os::argc` / `os::argv` | the command line, as `i32` and `Array<String>` |
-| `Heap::new()` / `Heap::arena()` | a general heap, or an arena |
+| `Heap::new()` / `Heap::arena()` | a general heap, or an arena; both take a lock around alloc, reset, and release |
+| `heap.reset()` / `heap.cap(n)` | reuse arena bytes; `cap` stops growth past `n` bytes |
 | `Pool::thread(n)` | `n` worker threads |
 | `Pool::process(n)` | fork up to `n` children for `@run` jobs |
 | `pool.submit(job)` / `pool.wait()` / `pool.close()` | queue a job, wait for idle, stop the workers |

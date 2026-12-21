@@ -44,6 +44,10 @@ fn take(edge Maybe<&Map>):
 
 fn steal(src &Map):
     self.clear()
+    match self.heap:
+        case none():
+            self.heap = src.heap
+        case some(_):
     self.root = src.root
     self.count = src.count
     self.seq = src.seq

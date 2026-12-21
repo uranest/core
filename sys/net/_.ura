@@ -1,3 +1,4 @@
 use "./address"
 use "./socket"
 use "./server"
+use "./watch"

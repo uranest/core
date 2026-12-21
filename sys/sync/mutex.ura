@@ -1,0 +1,48 @@
+pub fn new() Mutex:
+    empty Mutex
+    @if os == "windows":
+        empty.ready = True
+        return empty
+    @else:
+        data i8[] = cstd::calloc(1 as u64, 40 as u64)
+        if data == []:
+            return empty
+        if cstd::pthread_mutex_init(data, []) != 0:
+            cstd::free(data)
+            return empty
+        return {data: data, ready: True}
+    @end
+
+fn lock():
+    if not self.ready:
+        return
+    @if os != "windows":
+        cstd::pthread_mutex_lock(self.data)
+    @end
+
+fn unlock():
+    if not self.ready:
+        return
+    @if os != "windows":
+        cstd::pthread_mutex_unlock(self.data)
+    @end
+
+fn tryLock() bool:
+    if not self.ready:
+        return False
+    @if os == "windows":
+        return True
+    @else:
+        return cstd::pthread_mutex_trylock(self.data) == 0
+    @end
+
+fn close():
+    if not self.ready:
+        return
+    @if os != "windows":
+        if self.data != []:
+            cstd::pthread_mutex_destroy(self.data)
+            cstd::free(self.data)
+    @end
+    self.data = []
+    self.ready = False

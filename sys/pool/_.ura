@@ -1,22 +1,16 @@
-// Pool — @run body is a job. Pool::thread uses pthread. Pool::process uses fork.
-
-link "pthread"
-
-threadSize i32 = 8
-lockSize i32 = 40
-wakeSize i32 = 48
+// Pool — @run body is a job. Pool::thread uses Thread. Pool::process uses fork.
 
 struct Job:
     work fn() void
 
 struct Workers:
-    mutex Array<i8>
-    queued Array<i8>
-    idle Array<i8>
+    mutex Mutex
+    queued Cond
+    idle Cond
     queue Array<Job>
     pending i32
     stopped bool
-    threads Array<i8[]>
+    threads Array<Thread>
 
 struct Procs:
     pids Array<i32>

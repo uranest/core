@@ -1,0 +1,41 @@
+// Thread starts an OS thread. join waits until that thread returns.
+
+link "pthread"
+
+struct Thread:
+    id i8[]
+    live bool
+
+    pub fn start(work fn(i8[]) i8[], arg i8[]) Promise<Thread>:
+        empty Thread
+        @if os == "windows":
+            return Promise::fail("thread: windows needs pthread\n")
+        @else:
+            id i8[] = cstd::calloc(1 as u64, 8 as u64)
+            if id == []:
+                return Promise::fail("thread: out of memory\n")
+            if cstd::pthread_create(id, [], work as i8[], arg) != 0:
+                cstd::free(id)
+                return Promise::fail("thread: start failed\n")
+            return Promise::ok({id: id, live: True})
+        @end
+
+    fn join():
+        if not self.live:
+            return
+        @if os != "windows":
+            handle &u64 = self.id as &u64
+            cstd::pthread_join(handle, [])
+            cstd::free(self.id)
+        @end
+        self.id = []
+        self.live = False
+
+operator = (left &Thread, right &Thread):
+    same bool = left.id == right.id
+    if same:
+        return
+    left.id = right.id
+    left.live = right.live
+    right.id = []
+    right.live = False
