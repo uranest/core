@@ -1,0 +1,17 @@
+type OptString = Maybe<String>
+
+mod env:
+    fn get(name String) OptString:
+        value char[] = cstd::getenv(name.chars())
+        if value == []:
+            return OptString::none()
+        return OptString::some(String::new(value))
+
+    fn has(name String) bool:
+        return cstd::getenv(name.chars()) != []
+
+    fn set(name String, value String):
+        cstd::setenv(name.chars(), value.chars(), 1)
+
+    fn unset(name String):
+        cstd::unsetenv(name.chars())

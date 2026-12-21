@@ -1,0 +1,24 @@
+fn reuse() Status:
+    yes i32 = 1
+    size i32 = sizeof(i32) as i32
+    code i32 = cstd::setsockopt(self.fd, cstd::SOL_SOCKET, cstd::SO_REUSEADDR, &yes, size)
+    if code < 0:
+        return Status::fail(errnoText("setsockopt"))
+    return Status::ok()
+
+fn bind(address &Address) Status:
+    size i32 = sizeof(cstd::sockaddr_in) as i32
+    if cstd::bind(self.fd, &address.raw, size) < 0:
+        return Status::fail(errnoText("bind"))
+    return Status::ok()
+
+fn connect(address &Address) Status:
+    size i32 = sizeof(cstd::sockaddr_in) as i32
+    if cstd::connect(self.fd, &address.raw, size) < 0:
+        return Status::fail(errnoText("connect"))
+    return Status::ok()
+
+fn listen(backlog i32) Status:
+    if cstd::listen(self.fd, backlog) < 0:
+        return Status::fail(errnoText("listen"))
+    return Status::ok()

@@ -1,9 +1,9 @@
 struct String from Array<char>:
-    pub fn create(text i8[]) String:
+    pub fn new(text i8[]) String:
         result String = text
         return result
 
-    pub fn create(n i32) String:
+    pub fn new(n i32) String:
         result String = $"{n}"
         return result
 

@@ -9,7 +9,7 @@ pub fn open(path String) Promise<File>:
     file.live = True
     return Promise::ok(file)
 
-pub fn create(path String) Promise<File>:
+pub fn new(path String) Promise<File>:
     flags i32 = cstd::O_WRONLY | cstd::O_CREAT | cstd::O_TRUNC
     file File
     file.fd = -1

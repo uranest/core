@@ -1,4 +1,4 @@
-// Pool — @run body is a job. Workers via cstd pthread + fn() void.
+// Pool — @run body is a job. Pool::thread uses pthread. Pool::process uses fork.
 
 link "pthread"
 
@@ -18,12 +18,17 @@ struct Workers:
     stopped bool
     threads Array<i8[]>
 
+struct Procs:
+    pids Array<i32>
+
 struct Pool:
     handle i8[]
     workers i32
+    proc bool
 
-    use "./make"
+    use "./new"
     use "./work"
+    use "./proc"
 
 use "./run"
 

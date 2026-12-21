@@ -1,0 +1,19 @@
+struct Socket:
+    fd i32
+
+    pub fn new() Promise<Socket>:
+        socket Socket = {
+            fd: cstd::socket(cstd::AF_INET, cstd::SOCK_STREAM, 0)
+        }
+        if socket.fd < 0:
+            return Promise::fail(errnoText("socket"))
+        return Promise::ok(socket)
+
+    fn close():
+        if self.fd < 0:
+            return
+        cstd::close(self.fd)
+        self.fd = -1
+
+    use "./bind"
+    use "./io"

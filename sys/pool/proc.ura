@@ -1,0 +1,38 @@
+fn reap():
+    group &Procs = self.handle as &Procs
+    i i32 = 0
+    while i < group.pids.len():
+        pid i32 = group.pids[i]
+        status i32 = 0
+        got i32 = cstd::waitpid(pid, &status, cstd::WNOHANG)
+        if got == pid:
+            group.pids.remove(i)
+        else:
+            i += 1
+
+fn spawn(work fn() void):
+    group &Procs = self.handle as &Procs
+    while group.pids.len() >= self.workers:
+        self.reap()
+        if group.pids.len() >= self.workers:
+            pid i32 = group.pids[0]
+            status i32 = 0
+            cstd::waitpid(pid, &status, 0)
+            group.pids.remove(0)
+
+    child i32 = cstd::fork()
+    if child < 0:
+        work()
+        return
+    if child == 0:
+        work()
+        cstd::_exit(0)
+    group.pids.push(child)
+
+fn drainProcs():
+    group &Procs = self.handle as &Procs
+    while group.pids.len() > 0:
+        pid i32 = group.pids[0]
+        status i32 = 0
+        cstd::waitpid(pid, &status, 0)
+        group.pids.remove(0)

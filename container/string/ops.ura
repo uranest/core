@@ -1,17 +1,13 @@
 operator = (left &String, right i8[]):
     left.clear()
     count i32 = cstd::strlen(right) as i32
-    i i32 = 0
-    while i < count:
+    for i in Range::new(0, count):
         left.push(right[i] as char)
-        i += 1
 
 operator = (left &String, right &String):
     left.clear()
-    i i32 = 0
-    while i < right.size:
+    for i in Range::new(0, right.size):
         left.push(right.data[i])
-        i += 1
 
 operator $ (value &String) i8[]:
     if value.size == 0:
@@ -20,10 +16,8 @@ operator $ (value &String) i8[]:
 
 operator + (left &String, right &String) String:
     result String = left
-    i i32 = 0
-    while i < right.size:
+    for i in Range::new(0, right.size):
         result.push(right.data[i])
-        i += 1
     return result
 
 operator + (left &String, right i8[]) String:
@@ -32,10 +26,8 @@ operator + (left &String, right i8[]) String:
     return result
 
 operator += (left &String, right &String):
-    i i32 = 0
-    while i < right.size:
+    for i in Range::new(0, right.size):
         left.push(right.data[i])
-        i += 1
 
 operator += (left &String, right i8[]):
     left.join(right)
@@ -43,22 +35,18 @@ operator += (left &String, right i8[]):
 operator == (left &String, right &String) bool:
     if left.size != right.size:
         return False
-    i i32 = 0
-    while i < left.size:
+    for i in Range::new(0, left.size):
         if left.data[i] != right.data[i]:
             return False
-        i += 1
     return True
 
 operator == (left &String, right i8[]) bool:
     count i32 = cstd::strlen(right) as i32
     if left.size != count:
         return False
-    i i32 = 0
-    while i < count:
+    for i in Range::new(0, count):
         if left.data[i] != (right[i] as char):
             return False
-        i += 1
     return True
 
 operator != (left &String, right &String) bool:

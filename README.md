@@ -46,7 +46,7 @@ fn main() i32:
             best = p
         io::out($"{p.name.upper()} {p.score}\n")
 
-    title String = String::create("winner: ") + best.name
+    title String = String::new("winner: ") + best.name
     io::out($"{title} ({title.size()} chars)\n")
     best.name.reverse()
     io::out($"reversed: {best.name}\n")
@@ -96,7 +96,7 @@ use "@/core"
 
 ```
 _.ura                 entry
-types/                Maybe, Promise, Mem, errnoText
+types/                Maybe, Promise, Mem, errnoText, max, min
 memory/
   raw/                Raw
   heap/               Heap, alloc in mem.ura
@@ -109,8 +109,11 @@ container/
 sys/
   io/                 out, err, readline
   os/                 argc, argv
-  pool/               Pool, methods in make/work/run
-  fs/                 File, methods in open/io
+  pool/               Pool, methods in new/work/proc/run
+  fs/                 File, Stat, methods in open/io; mod fs
+  net/                Address, Socket, Server
+  time/               Clock, sleep, now
+  process/            Process, run, env
 ```
 
 ## API quick reference
@@ -118,16 +121,19 @@ sys/
 | Module | Import | Key types and functions | Notes |
 |---|---|---|---|
 | array | `use "@/core"` | `Array<T>`, `push`, `insert`, `pop`, `first`, `last`, `size`, `reverse`, `[i]` | grows by `size * 2 + 2` |
-| map | `use "@/core"` | `Map<K,V>`, `put`, `get`, `remove`, `contains`, `clear` | red-black tree; K needs `<` and `==` |
-| set | `use "@/core"` | `Set<T>`, `add`, `remove`, `contains`, `clear` | thin on `Map<T, bool>` |
-| string | `use "@/core"` | `String`, `String::create`, `+`, `upper`, `trim`, `find`, `replace`, `substr` | `struct String from Array<char>` |
-| range | `use "@/core"` | `Range::create(0, 10)`, `Range::create(0, 10, 2)` | counts down when `stop < start` |
-| types | `use "@/core"` | `Maybe<T>`, `Promise<T>`, `Status`, `errnoText` | `Promise` is `pending`, `ok`, or `fail` |
-| fs | `use "@/core"` | `File::open`, `File::create`, `File::append` | methods return `Promise` |
+| map | `use "@/core"` | `Map<K,V>`, `put`, `get`, `remove`, `contains`, `clear`, `=` | red-black tree; K needs `<` and `==`; `=` copies every entry |
+| set | `use "@/core"` | `Set<T>`, `add`, `remove`, `contains`, `clear`, `=` | thin on `Map<T, bool>`; `=` copies every value |
+| string | `use "@/core"` | `String`, `String::new`, `+`, `upper`, `trim`, `find`, `replace`, `substr` | `struct String from Array<char>` |
+| range | `use "@/core"` | `Range::new(0, 10)`, `Range::new(0, 10, 2)` | counts down when `stop < start` |
+| types | `use "@/core"` | `Maybe<T>`, `Promise<T>`, `Status`, `errnoText`, `max::i32Type`, `min::i32Type` | `Promise` is `pending`, `ok(value)`, or `fail`. `Status` is `pending`, `ok()`, or `fail`. `max` / `min` hold each integer width's edges |
+| fs | `use "@/core"` | `File::open`, `File::new`, `File::append`, `fs::mkdir`, `fs::exists`, `Stat::new` | methods return `Promise` |
+| net | `use "@/core"` | `Address`, `Socket`, `Server` | TCP helpers |
+| time | `use "@/core"` | `time::Clock`, `time::sleep`, `time::now` | `mod time` |
+| process | `use "@/core"` | `Process::new`, `run`, `env::get` | `fork` / wait wrappers |
 | os | `use "@/core"` | `os::argc`, `os::argv` | `mod os`; `argv` is an `Array<String>` |
 | io | `use "@/core"` | `io::out(text)`, `io::err(text)`, `io::readline()` | `mod io`, over `cstd::dprintf` / `cstd::read` |
 | memory | `use "@/core"` | `Raw<T>`, `Heap::new`, `Heap::arena` | `Raw` allocates; `Heap::arena` is the bump heap |
-| pool | `use "@/core"` | `Pool::create`, `submit`, `wait`, `close` | worker threads |
+| pool | `use "@/core"` | `Pool::thread`, `Pool::process`, `submit`, `wait`, `close` | threads or forked children |
 
 <details>
 <summary><b>Array&lt;T&gt;</b>: every method</summary>
@@ -158,8 +164,8 @@ sys/
 
 | Method | Returns | Does |
 |---|---|---|
-| `String::create(text i8[])` | `String` | from a C string |
-| `String::create(number i32)` | `String` | the number's digits |
+| `String::new(text i8[])` | `String` | from a C string |
+| `String::new(number i32)` | `String` | the number's digits |
 | `+ text` / `+ other` | `String` | a new joined string |
 | `+= text` / `+= other` | | appends in place |
 | `==` `!=` `<` `>` | `bool` | compares with a String or a C string |
@@ -171,7 +177,7 @@ sys/
 | `trim()` | `String` | without spaces, tabs and newlines at both ends |
 | `replace(old, fresh)` | `String` | every occurrence |
 | `repeat(times i32)` | `String` | |
-| `toInt()` | `i32` | `"-42"` gives `-42` |
+| `to<T>()` | `T` | `text String = "-42"` then `text.to<i32>()` gives `-42` |
 | `chars()` | `i8[]` | a C string, for C functions |
 
 Every `Array<char>` method works on a `String` too, including in-place `reverse()`.
@@ -183,19 +189,21 @@ Every `Array<char>` method works on a `String` too, including in-place `reverse(
 
 | Symbol | Does |
 |---|---|
-| `Range::create(start, stop)` | `start, start+1, ... stop-1`, or downwards when `stop < start` |
-| `Range::create(start, stop, step)` | with any step |
+| `Range::new(start, stop)` | `start, start+1, ... stop-1`, or downwards when `stop < start` |
+| `Range::new(start, stop, step)` | with any step |
 | `Promise<T>` | `pending()`, `ok(value)`, or `fail(text)` |
-| `errnoText(call)` | OS failure text for `Promise::fail` |
+| `Status` | `pending()`, `ok()`, or `fail(text)` |
+| `errnoText(call)` | OS failure text for `Promise::fail` and `Status::fail` |
 | `File::open(path)` | open an existing file for read |
-| `File::create(path)` | create or replace, then write |
+| `File::new(path)` | create or replace, then write |
 | `File::append(path)` | open for write at the end |
 | `file.read(size)` / `readline()` / `readfull()` | `Promise<String>` |
 | `file.write(text)` | `Promise<i32>` |
 | `file.close()` | close the handle |
 | `os::argc` / `os::argv` | the command line, as `i32` and `Array<String>` |
 | `Heap::new()` / `Heap::arena()` | a general heap, or an arena |
-| `Pool::create(n)` | `n` worker threads |
+| `Pool::thread(n)` | `n` worker threads |
+| `Pool::process(n)` | fork up to `n` children for `@run` jobs |
 | `pool.submit(job)` / `pool.wait()` / `pool.close()` | queue a job, wait for idle, stop the workers |
 | `Raw<T>::alloc(count)` | `count` zeroed `T`s on the heap |
 | `Raw<T>::copy(dst, src, count)` | copies `count` elements |
@@ -224,18 +232,22 @@ Array<T>                                   String  (struct String from Array<cha
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/ecosystem-dark.svg">
-  <img src="assets/ecosystem-light.svg" alt="A project depends on ura-core, ura-cstd, ura-posix and ura-graphics">
+  <img src="assets/ecosystem-light.svg" alt="A project depends on ura-core, ura-cstd, ura-math and ura-graphics">
 </picture>
 
 | Repo | Version | What | Depends on |
 |---|---|---|---|
-| **ura-core** | 0.0.1 | Array, String, Range, Promise, File, Os | cstd |
+| **ura-core** | 0.0.1 | Array, String, Range, Promise, File, fs, net, time, process | cstd |
 | [ura-cstd](https://github.com/uranest/cstd) | 0.0.1 | C library symbols, `libm` | nothing |
-| [ura-posix](https://github.com/uranest/posix) | 0.0.1 | fs, net, process, time | core |
 | [ura-graphics](https://github.com/uranest/graphics) | 0.0.1 | SDL2, raylib, OpenGL | core |
+
+## Examples
+
+This is a reusable library. It stays in [uranest](https://github.com/uranest).
+Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).
 
 ---
 
 <p align="center">
-  Part of <a href="https://github.com/ura-computing/ura-lang">ura-lang</a>
+  Part of <a href="https://github.com/uranest/ura">ura</a>
 </p>

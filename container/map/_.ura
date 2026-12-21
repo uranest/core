@@ -12,7 +12,7 @@ template<K, V>:
         root   Maybe<&Map>
         count  i32
 
-        pub fn create() Map:
+        pub fn new() Map:
             empty Map
             empty.root = Maybe::none()
             empty.count = 0
@@ -26,6 +26,14 @@ template<K, V>:
         use "./edit"
         use "./view"
         use "./tree"
+
+    operator []= (map &Map<K, V>, key K, value V):
+        map.put(key, value)
+
+    operator = (left &Map<K, V>, right &Map<K, V>):
+        next Map<K, V> = Map::new()
+        next.take(right.root)
+        left.steal(&next)
 
     operator clean (m &Map<K, V>):
         m.clear()

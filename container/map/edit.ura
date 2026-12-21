@@ -26,3 +26,19 @@ fn clear():
     self.drop(self.root)
     self.root = Maybe::none()
     self.count = 0
+
+fn take(edge Maybe<&Map>):
+    match edge:
+        case none():
+            return
+        case some(node):
+            self.take(node.left)
+            self.put(node.key, node.value)
+            self.take(node.right)
+
+fn steal(src &Map):
+    self.clear()
+    self.root = src.root
+    self.count = src.count
+    src.root = Maybe::none()
+    src.count = 0

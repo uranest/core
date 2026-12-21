@@ -15,29 +15,23 @@ fn pop() char:
 
 fn join(text i8[]):
     count i32 = cstd::strlen(text) as i32
-    i i32 = 0
-    while i < count:
+    for i in Range::new(0, count):
         self.push(text[i] as char)
-        i += 1
 
 fn upper() String:
     result String = self
-    i i32 = 0
-    while i < result.size:
+    for i in Range::new(0, result.size):
         c char = result.data[i]
         if c >= 'a' and c <= 'z':
             result.data[i] = (c as i32 - 32) as char
-        i += 1
     return result
 
 fn lower() String:
     result String = self
-    i i32 = 0
-    while i < result.size:
+    for i in Range::new(0, result.size):
         c char = result.data[i]
         if c >= 'A' and c <= 'Z':
             result.data[i] = (c as i32 + 32) as char
-        i += 1
     return result
 
 fn substr(start i32, count i32) String:
@@ -47,10 +41,8 @@ fn substr(start i32, count i32) String:
     end i32 = start + count
     if end > self.size:
         end = self.size
-    i i32 = start
-    while i < end:
+    for i in Range::new(start, end):
         result.push(self.data[i])
-        i += 1
     return result
 
 fn trim() String:
@@ -71,10 +63,8 @@ fn trim() String:
         if not space:
             break
         end -= 1
-    i i32 = start
-    while i < end:
+    for i in Range::new(start, end):
         result.push(self.data[i])
-        i += 1
     return result
 
 fn replace(old i8[], new i8[]) String:
@@ -103,11 +93,7 @@ fn repeat(times i32) String:
     result String
     if times <= 0 or self.size == 0:
         return result
-    n i32 = 0
-    while n < times:
-        i i32 = 0
-        while i < self.size:
+    for n in Range::new(0, times):
+        for i in Range::new(0, self.size):
             result.push(self.data[i])
-            i += 1
-        n += 1
     return result

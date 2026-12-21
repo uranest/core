@@ -1,3 +1,5 @@
+use "./limit"
+
 template<T>:
     spec Maybe:
         none()
@@ -9,7 +11,10 @@ template<T>:
         ok(value T)
         fail(text String)
 
-type Status = Promise<i32>
+spec Status:
+    pending()
+    ok()
+    fail(text String)
 
 template<T>:
     spec Mem:
@@ -18,5 +23,5 @@ template<T>:
 
 // OS failures become the text inside Promise::fail.
 fn errnoText(call String) String:
-    reason String = String::create(cstd::strerror(cstd::errno()))
+    reason String = String::new(cstd::strerror(cstd::errno()))
     return $"{call}: {reason}"

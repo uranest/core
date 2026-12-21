@@ -1,0 +1,11 @@
+fn id() i32:
+    return cstd::getpid()
+
+fn exit(code i32):
+    cstd::exit(code)
+
+fn run(command String) Promise<i32>:
+    status i32 = cstd::system(command.chars())
+    if status < 0:
+        return Promise::fail(errnoText($"run {command}"))
+    return Promise::ok((status / 256) % 256)

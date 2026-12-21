@@ -24,19 +24,15 @@ struct Heap:
         }
 
     fn reset():
-        i i32 = 0
-        while i < self.chunks.size:
+        for i in Range::new(0, self.chunks.size):
             self.chunks[i].used = 0
-            i += 1
 
     fn release():
-        i i32 = 0
-        while i < self.chunks.size:
+        for i in Range::new(0, self.chunks.size):
             Raw<i8>::release(self.chunks[i].data)
             self.chunks[i].data = []
             self.chunks[i].capacity = 0
             self.chunks[i].used = 0
-            i += 1
         self.chunks.clear()
 
     use "./mem"

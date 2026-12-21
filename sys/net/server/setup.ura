@@ -1,0 +1,31 @@
+fn setup(backlog i32) Status:
+    match self.socket.reuse():
+        case fail(e):
+            self.socket.close()
+            return Status::fail(e)
+        case pending():
+            self.socket.close()
+            return Status::fail("server: reuse pending\n")
+    match self.socket.bind(&self.address):
+        case fail(e):
+            self.socket.close()
+            return Status::fail(e)
+        case pending():
+            self.socket.close()
+            return Status::fail("server: bind pending\n")
+    match self.socket.listen(backlog):
+        case fail(e):
+            self.socket.close()
+            return Status::fail(e)
+        case pending():
+            self.socket.close()
+            return Status::fail("server: listen pending\n")
+    return Status::ok()
+
+fn accept() Promise<Socket>:
+    address Address
+    size i32 = sizeof(cstd::sockaddr_in) as i32
+    fd i32 = cstd::accept(self.socket.fd, &address.raw, &size)
+    if fd < 0:
+        return Promise::fail(errnoText("accept"))
+    return Promise::ok({fd: fd})

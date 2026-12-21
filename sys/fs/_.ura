@@ -17,3 +17,43 @@ operator = (left &File, right &File):
 
 operator clean (file &File):
     file.close()
+
+struct Stat:
+    raw cstd::stat
+
+    pub fn new(path String) Promise<Stat>:
+        info Stat
+        if cstd::stat(path.chars(), &info.raw) < 0:
+            return Promise::fail(errnoText($"stat {path}"))
+        return Promise::ok(info)
+
+    fn size() i64:
+        return self.raw.st_size
+
+    fn kind() i32:
+        return (self.raw.st_mode as i32) & cstd::S_IFMT
+
+    fn isDir() bool:
+        return self.kind() == cstd::S_IFDIR
+
+    fn isFile() bool:
+        return self.kind() == cstd::S_IFREG
+
+mod fs:
+    fn exists(path String) bool:
+        return cstd::access(path.chars(), cstd::F_OK) == 0
+
+    fn remove(path String) Status:
+        if cstd::remove(path.chars()) < 0:
+            return Status::fail(errnoText($"remove {path}"))
+        return Status::ok()
+
+    fn rename(oldpath String, newpath String) Status:
+        if cstd::rename(oldpath.chars(), newpath.chars()) < 0:
+            return Status::fail(errnoText($"rename {oldpath}"))
+        return Status::ok()
+
+    fn mkdir(path String) Status:
+        if cstd::mkdir(path.chars(), cstd::S_IRWXU) < 0:
+            return Status::fail(errnoText($"mkdir {path}"))
+        return Status::ok()

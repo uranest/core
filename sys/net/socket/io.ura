@@ -1,0 +1,22 @@
+fn send(text String) Promise<i64>:
+    count i64 = cstd::send(self.fd, text.data, text.size as u64, 0)
+    if count < 0:
+        return Promise::fail(errnoText("send"))
+    return Promise::ok(count)
+
+fn recv(size i32) Promise<String>:
+    text String
+    text.resize(size)
+
+    count i64 = cstd::recv(self.fd, text.data, size as u64, 0)
+    if count < 0:
+        return Promise::fail(errnoText("recv"))
+
+    text.resize(count as i32)
+    return Promise::ok(text)
+
+fn poll(events i16, timeout i32) Promise<i16>:
+    entries cstd::pollfd[] = [{fd: self.fd, events: events}]
+    if cstd::poll(entries, 1, timeout) < 0:
+        return Promise::fail(errnoText("poll"))
+    return Promise::ok(entries[0].revents)

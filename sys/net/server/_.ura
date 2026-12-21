@@ -1,0 +1,25 @@
+struct Server:
+    socket Socket
+    address Address
+
+    pub fn new(port i32, backlog i32) Promise<Server>:
+        sock Socket = match Socket::new():
+                      case fail(e):   return Promise::fail(e)
+                      case pending(): return Promise::pending()
+                      case ok(s):     s
+
+        server Server = {
+            address: Address::new(port),
+            socket: sock
+        }
+        match server.setup(backlog):
+            case fail(e):
+                return Promise::fail(e)
+            case pending():
+                return Promise::pending()
+        return Promise::ok(server)
+
+    fn close():
+        self.socket.close()
+
+    use "./setup"

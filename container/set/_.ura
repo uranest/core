@@ -4,11 +4,14 @@ template<T>:
     struct Set:
         inner Map<T, bool>
 
-        pub fn create() Set:
-            return {inner: Map<T, bool>::create()}
+        pub fn new() Set:
+            return {inner: Map<T, bool>::new()}
 
         use "./edit"
         use "./view"
+
+    operator = (left &Set<T>, right &Set<T>):
+        left.inner = right.inner
 
     operator clean (s &Set<T>):
         s.clear()

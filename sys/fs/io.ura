@@ -53,10 +53,8 @@ fn write(text String) Promise<i32>:
     done i32 = 0
     while done < text.size:
         rest String
-        i i32 = done
-        while i < text.size:
+        for i in Range::new(done, text.size):
             rest.push(text.data[i])
-            i += 1
         count i64 = cstd::write(self.fd, rest.data, rest.size as u64)
         if count < 0:
             return Promise::fail(errnoText($"write {self.path}"))

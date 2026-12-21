@@ -1,0 +1,22 @@
+struct Address:
+    raw cstd::sockaddr_in
+
+    pub fn new(port i32) Address:
+        return {
+            raw: {
+                sin_family: cstd::AF_INET as u16,
+                sin_port: cstd::htons(port as u16),
+                sin_addr: {
+                    s_addr: cstd::INADDR_ANY
+                }
+            },
+        }
+
+    pub fn new(ip String, port i32) Promise<Address>:
+        address Address = Address::new(port)
+        if cstd::inet_pton(cstd::AF_INET, ip.chars(), &address.raw.sin_addr) != 1:
+            return Promise::fail($"inet_pton {ip}: bad address")
+        return Promise::ok(address)
+
+    fn port() i32:
+        return cstd::ntohs(self.raw.sin_port) as i32

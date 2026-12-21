@@ -1,0 +1,13 @@
+struct Process:
+    pid i32
+
+    pub fn new() Promise<Process>:
+        pid i32 = cstd::fork()
+        if pid < 0:
+            return Promise::fail(errnoText("fork"))
+        return Promise::ok({pid: pid})
+
+    use "./life"
+
+use "./run"
+use "./env"

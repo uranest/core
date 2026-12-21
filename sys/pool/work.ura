@@ -1,4 +1,12 @@
 fn submit(work fn() void):
+    if self.proc:
+        @if os == "windows":
+            work()
+        @else:
+            self.spawn(work)
+        @end
+        return
+
     group &Workers = self.handle as &Workers
     job Job = {work: work}
     cstd::pthread_mutex_lock(group.mutex.data)
@@ -8,6 +16,12 @@ fn submit(work fn() void):
     cstd::pthread_mutex_unlock(group.mutex.data)
 
 fn wait():
+    if self.proc:
+        @if os != "windows":
+            self.drainProcs()
+        @end
+        return
+
     group &Workers = self.handle as &Workers
     cstd::pthread_mutex_lock(group.mutex.data)
     while group.pending > 0:
@@ -18,6 +32,16 @@ fn close():
     if self.workers < 1:
         return
 
+    if self.proc:
+        @if os != "windows":
+            self.drainProcs()
+            group &Procs = self.handle as &Procs
+            clean(group.pids)
+            Raw<Procs>::release(self.handle as Procs[])
+        @end
+        self.workers = 0
+        return
+
     group &Workers = self.handle as &Workers
     cstd::pthread_mutex_lock(group.mutex.data)
     group.stopped = True
@@ -25,13 +49,11 @@ fn close():
     cstd::pthread_mutex_unlock(group.mutex.data)
 
     n i32 = group.threads.len()
-    i i32 = 0
-    while i < n:
+    for i in Range::new(0, n):
         thread i8[] = group.threads[i]
         id &u64 = thread as &u64
         cstd::pthread_join(id, [])
         Raw<i8>::release(thread)
-        i += 1
 
     cstd::pthread_mutex_destroy(group.mutex.data)
     cstd::pthread_cond_destroy(group.queued.data)

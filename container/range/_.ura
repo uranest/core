@@ -3,7 +3,7 @@ struct Range:
     stop i32
     step i32
 
-    pub fn create(start i32, stop i32) Range:
+    pub fn new(start i32, stop i32) Range:
         r Range = {
             start: start,
             stop: stop,
@@ -14,7 +14,7 @@ struct Range:
             r.step = -1
         return r
 
-    pub fn create(start i32, stop i32, step i32) Range:
+    pub fn new(start i32, stop i32, step i32) Range:
         r Range = {
             start: start,
             stop: stop,

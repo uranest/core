@@ -1,0 +1,13 @@
+fn isChild() bool:
+    return self.pid == 0
+
+fn wait() Promise<i32>:
+    status i32 = 0
+    if cstd::waitpid(self.pid, &status, 0) < 0:
+        return Promise::fail(errnoText("waitpid"))
+    return Promise::ok((status / 256) % 256)
+
+fn kill(sig i32) Status:
+    if cstd::kill(self.pid, sig) < 0:
+        return Status::fail(errnoText("kill"))
+    return Status::ok()
