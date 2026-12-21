@@ -17,3 +17,25 @@ fn get(key K) Maybe<V>:
             return Maybe::some(node.value)
         case none():
             return Maybe::none()
+
+fn collectKeys(edge Maybe<&Map>, out &Array<K>):
+    match edge:
+        case none():
+            return
+        case some(node):
+            self.collectKeys(node.left, out)
+            out.push(node.key)
+            self.collectKeys(node.right, out)
+
+fn keys() Array<K>:
+    out Array<K>
+    self.collectKeys(self.root, &out)
+    return out
+
+fn order() Array<K>:
+    out Array<K>
+    for i in Range::new(0, self.seq.size):
+        key K
+        key = self.seq[i]
+        out.push(key)
+    return out

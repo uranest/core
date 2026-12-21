@@ -5,7 +5,7 @@
 <h1 align="center">ura-core</h1>
 
 <p align="center">
-  The core of <a href="https://github.com/ura-computing/ura-lang">ura</a>: growable arrays, strings, maps, files, promises and the command line.<br>
+  The core of <a href="https://github.com/uranest/ura">ura</a>: growable arrays, strings, maps, files, promises and the command line.<br>
   Load it with <code>use "@/core"</code>.
 </p>
 
@@ -121,12 +121,12 @@ sys/
 | Module | Import | Key types and functions | Notes |
 |---|---|---|---|
 | array | `use "@/core"` | `Array<T>`, `push`, `insert`, `pop`, `first`, `last`, `size`, `reverse`, `[i]` | grows by `size * 2 + 2` |
-| map | `use "@/core"` | `Map<K,V>`, `put`, `get`, `remove`, `contains`, `clear`, `=` | red-black tree; K needs `<` and `==`; `=` copies every entry |
+| map | `use "@/core"` | `Map<K,V>`, `put`, `get`, `keys`, `order`, `remove`, `contains`, `clear`, `=` | red-black tree; K needs `<` and `==`; `keys` is sorted; `order` is insertion order; `=` copies every entry |
 | set | `use "@/core"` | `Set<T>`, `add`, `remove`, `contains`, `clear`, `=` | thin on `Map<T, bool>`; `=` copies every value |
 | string | `use "@/core"` | `String`, `String::new`, `+`, `upper`, `trim`, `find`, `replace`, `substr` | `struct String from Array<char>` |
 | range | `use "@/core"` | `Range::new(0, 10)`, `Range::new(0, 10, 2)` | counts down when `stop < start` |
 | types | `use "@/core"` | `Maybe<T>`, `Promise<T>`, `Status`, `errnoText`, `max::i32Type`, `min::i32Type` | `Promise` is `pending`, `ok(value)`, or `fail`. `Status` is `pending`, `ok()`, or `fail`. `max` / `min` hold each integer width's edges |
-| fs | `use "@/core"` | `File::open`, `File::new`, `File::append`, `fs::mkdir`, `fs::exists`, `Stat::new` | methods return `Promise` |
+| fs | `use "@/core"` | `File::open`, `File::new`, `File::append`, `fs::mkdir`, `fs::exists`, `fs::isFile`, `fs::isDir`, `Stat::new` | methods return `Promise` |
 | net | `use "@/core"` | `Address`, `Socket`, `Server` | TCP helpers |
 | time | `use "@/core"` | `time::Clock`, `time::sleep`, `time::now` | `mod time` |
 | process | `use "@/core"` | `Process::new`, `run`, `env::get` | `fork` / wait wrappers |
@@ -241,10 +241,18 @@ Array<T>                                   String  (struct String from Array<cha
 | [ura-cstd](https://github.com/uranest/cstd) | 0.0.1 | C library symbols, `libm` | nothing |
 | [ura-graphics](https://github.com/uranest/graphics) | 0.0.1 | SDL2, raylib, OpenGL | core |
 
-## Examples
+## Used by
 
-This is a reusable library. It stays in [uranest](https://github.com/uranest).
-Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).
+This library stays in [uranest](https://github.com/uranest). These apps use it:
+
+- [Atelier](https://github.com/mohammedhrima/booking) — Open studios, held sessions, and notes.
+- [calc](https://github.com/mohammedhrima/calc) — A tiny calculator: type an expression, see the tree, get the result.
+- [chatroom](https://github.com/mohammedhrima/chatroom) — TCP chat: one server, many clients.
+- [donut](https://github.com/mohammedhrima/donut) — Spinning ASCII donut in the terminal.
+- [pacman](https://github.com/mohammedhrima/pacman) — Close-up maze chase with BFS ghosts.
+- [snake](https://github.com/mohammedhrima/snake) — Grid snake with smooth cell-to-cell motion.
+- [tetris](https://github.com/mohammedhrima/tetris) — Falling blocks from a shuffled bag.
+- [raytracer](https://github.com/mohammedhrima/Raytracer) — Progressive path tracing in an SDL2 window.
 
 ---
 

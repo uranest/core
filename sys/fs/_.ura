@@ -43,6 +43,26 @@ mod fs:
     fn exists(path String) bool:
         return cstd::access(path.chars(), cstd::F_OK) == 0
 
+    fn isFile(path String) bool:
+        match Stat::new(path):
+            case ok(st):
+                return st.isFile()
+            case fail(_):
+                return False
+            case pending():
+                return False
+        return False
+
+    fn isDir(path String) bool:
+        match Stat::new(path):
+            case ok(st):
+                return st.isDir()
+            case fail(_):
+                return False
+            case pending():
+                return False
+        return False
+
     fn remove(path String) Status:
         if cstd::remove(path.chars()) < 0:
             return Status::fail(errnoText($"remove {path}"))

@@ -11,6 +11,7 @@ template<K, V>:
         red    bool
         root   Maybe<&Map>
         count  i32
+        seq    Array<K>
 
         pub fn new() Map:
             empty Map

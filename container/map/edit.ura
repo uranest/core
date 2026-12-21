@@ -12,6 +12,7 @@ fn put(key K, value V):
             self.bstLink(node)
             self.insertFix(node)
             self.count += 1
+            self.seq.push(key)
 
 fn remove(key K) bool:
     match self.find(key):
@@ -20,12 +21,17 @@ fn remove(key K) bool:
         case some(node):
             self.deleteNode(node)
             self.count -= 1
+            for i in Range::new(0, self.seq.size):
+                if self.seq[i] == key:
+                    self.seq.remove(i)
+                    break
             return True
 
 fn clear():
     self.drop(self.root)
     self.root = Maybe::none()
     self.count = 0
+    self.seq.clear()
 
 fn take(edge Maybe<&Map>):
     match edge:
@@ -40,5 +46,7 @@ fn steal(src &Map):
     self.clear()
     self.root = src.root
     self.count = src.count
+    self.seq = src.seq
     src.root = Maybe::none()
     src.count = 0
+    src.seq.clear()
