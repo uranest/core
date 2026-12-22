@@ -263,5 +263,5 @@ This library stays in [uranest](https://github.com/uranest). These apps use it:
 ---
 
 <p align="center">
-  Part of <a href="https://github.com/uranest/ura">ura</a>
+  Part of <a href="https://github.com/uranest/ura">ura</a> · <a href="https://uranest.github.io/website">website</a> · <a href="https://github.com/uranest">repos</a>
 </p>
