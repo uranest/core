@@ -77,3 +77,4 @@ mod fs:
         if cstd::mkdir(path.chars(), cstd::S_IRWXU) < 0:
             return Status::fail(errnoText($"mkdir {path}"))
         return Status::ok()
+    use "./path"

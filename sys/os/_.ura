@@ -18,3 +18,16 @@ mod os:
         if n < 1:
             return 1
         return n as i32
+
+    fn cwd() String:
+        @if os == "windows":
+            raw char[] = cstd::_getcwd([], 0)
+        @else:
+            raw char[] = cstd::getcwd([], 0)
+        @end
+        if raw == []:
+            here String = "."
+            return here
+        text String = raw
+        cstd::free(raw)
+        return text

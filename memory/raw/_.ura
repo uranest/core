@@ -8,6 +8,15 @@ template<T>:
                 return Mem::err()
             return Mem::ok(raw as T[])
 
+        fn one() Maybe<&T>:
+            slots T[] = match alloc(1):
+                        case err():
+                            empty Maybe<&T> = Maybe::none()
+                            return empty
+                        case ok(got): got
+            item &T = &slots[0]
+            return Maybe::some(item)
+
         fn copy(dst T[], src T[], count i32) Mem<T>:
             if count < 0 or dst == [] or src == []:
                 return Mem::err()

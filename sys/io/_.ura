@@ -42,6 +42,27 @@ mod io:
         if tty:
             cstd::dprintf(fd, "%s", io::reset)
 
+    fn paint(on bool, color i8[], text String) String:
+        if not on:
+            copied String = text
+            return copied
+        out String
+        out.join(io::bold)
+        out.join(color)
+        out.join(text.chars())
+        out.join(io::reset)
+        return out
+
+    fn paintDim(on bool, text String) String:
+        if not on:
+            copied String = text
+            return copied
+        out String
+        out.join(io::dim)
+        out.join(text.chars())
+        out.join(io::reset)
+        return out
+
     fn readline() String:
         line String
         slot i8

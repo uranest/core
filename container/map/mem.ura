@@ -19,22 +19,19 @@ fn nodeBytes() i32:
     return bytes as i32
 
 fn alloc(key K, value V) Maybe<&Map>:
-    slots Map[] = []
+    held Maybe<&Map> = Maybe::none()
     match self.heap:
         case some(h):
             raw i8[] = h.alloc(self.nodeBytes())
             if raw == []:
                 return Maybe::none()
-            slots = raw as Map[]
+            heapItem &Map = raw as &Map
+            held = Maybe::some(heapItem)
         case none():
-            slots = match Raw<Map>::alloc(1):
-                    case err():
-                        empty Map[] = []
-                        return Maybe::none()
-                    case ok(p):
-                        p
-
-    node &Map = slots as &Map
+            held = Raw<Map>::one()
+    node &Map = match held:
+                case none():    return Maybe::none()
+                case some(got): got
     node.key = key
     node.value = value
     node.left = Maybe::none()

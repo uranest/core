@@ -1,0 +1,52 @@
+fn slash(c char) bool:
+    return c == '/' or c == '\\'
+
+fn dirName(path String) String:
+    for i in Range::new(path.size - 1, -1):
+        if slash(path.data[i]):
+            if i == 0:
+                copied String = path.substr(0, 1)
+                return copied
+            return path.substr(0, i)
+    here String = "."
+    return here
+
+fn baseName(path String) String:
+    text String = path
+    for i in Range::new(text.size - 1, -1):
+        if slash(text.data[i]):
+            return text.substr(i + 1, text.size - i - 1)
+    return text
+
+fn join(left String, right String) String:
+    if left.size == 0:
+        copied String = right
+        return copied
+    if slash(left.data[left.size - 1]):
+        return $"{left}{right}"
+    return $"{left}/{right}"
+
+fn real(path String) String:
+    @if os != "windows":
+        raw char[] = cstd::realpath(path.chars(), [])
+        if raw == []:
+            copied String = path
+            return copied
+        text String = raw
+        cstd::free(raw)
+        return text
+    @else:
+        copied String = path
+        return copied
+    @end
+
+fn relative(path String) String:
+    cwd String = os::cwd()
+    prefix String = $"{cwd}/"
+    if path.startsWith(prefix.chars()):
+        return path.substr(prefix.size, path.size - prefix.size)
+    win String = $"{cwd}\\"
+    if path.startsWith(win.chars()):
+        return path.substr(win.size, path.size - win.size)
+    copied String = path
+    return copied

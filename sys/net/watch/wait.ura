@@ -5,10 +5,8 @@ fn wait(timeout i32) Promise<Array<i32>>:
         return Promise::ok(ready)
 
     slots cstd::pollfd[] = match Raw<cstd::pollfd>::alloc(count):
-                           case err():
-                               return Promise::fail("watch: out of memory\n")
-                           case ok(p):
-                               p
+                           case err(): return Promise::fail("watch: out of memory\n")
+                           case ok(p): p
 
     for i in Range::new(0, count):
         slots[i].fd = self.fds[i]

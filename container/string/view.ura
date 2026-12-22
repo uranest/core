@@ -2,6 +2,8 @@ fn chars() i8[]:
     return self.data as i8[]
 
 fn find(text i8[]) i32:
+    if text == []:
+        return 0
     needle i32 = cstd::strlen(text) as i32
     if needle == 0:
         return 0
@@ -19,15 +21,24 @@ fn contains(text i8[]) bool:
     return self.find(text) >= 0
 
 fn startsWith(text i8[]) bool:
+    return self.startsAt(0, text)
+
+fn startsAt(at i32, text i8[]) bool:
+    if text == []:
+        return True
     needle i32 = cstd::strlen(text) as i32
-    if needle > self.size:
+    if at < 0:
+        return False
+    if at + needle > self.size:
         return False
     for i in Range::new(0, needle):
-        if self.data[i] != (text[i] as char):
+        if self.data[at + i] != (text[i] as char):
             return False
     return True
 
 fn endsWith(text i8[]) bool:
+    if text == []:
+        return True
     needle i32 = cstd::strlen(text) as i32
     if needle > self.size:
         return False

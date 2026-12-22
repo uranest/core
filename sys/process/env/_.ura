@@ -15,3 +15,15 @@ mod env:
 
     fn unset(name String):
         cstd::unsetenv(name.chars())
+
+    fn home() String:
+        unix Maybe<String> = env::get("HOME")
+        got String = match unix:
+                     case some(text): text
+                     case none():     String::new("")
+        if got.size > 0:
+            return got
+        win Maybe<String> = env::get("USERPROFILE")
+        return match win:
+                case some(text): text
+                case none(): String::new(".")

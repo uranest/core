@@ -23,20 +23,26 @@ template<T>:
     operator []= (list &Array<T>, index i32, value T):
         if index < 0:
             return
+        held i32 = list.size
         if index >= list.size:
             list.resize(index + 1)
         if index >= list.size:
             return
+        if index < held:
+            clean(list.data[index])
         list.data[index] = value
 
     operator []= (list &Array<T>, index i64, value T):
         if index < 0 or index > max::i32Type:
             return
         at i32 = index as i32
+        held i32 = list.size
         if at >= list.size:
             list.resize(at + 1)
         if at >= list.size:
             return
+        if at < held:
+            clean(list.data[at])
         list.data[at] = value
 
     operator in (list &Array<T>, i &i32, item &T) bool:

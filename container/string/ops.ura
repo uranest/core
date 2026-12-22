@@ -38,6 +38,8 @@ operator == (left &String, right &String) bool:
     return cstd::memcmp(left.data as i8[], right.data as i8[], left.size as u64) == 0
 
 operator == (left &String, right i8[]) bool:
+    if right == []:
+        return left.size == 0
     count i32 = cstd::strlen(right) as i32
     if left.size != count:
         return False

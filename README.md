@@ -125,15 +125,15 @@ sys/
 | array | `use "@/core"` | `Array<T>`, `push`, `insert`, `pop`, `first`, `last`, `size`, `reverse`, `[i]` | grows by `size * 2 + 2` |
 | map | `use "@/core"` | `Map<K,V>`, `put`, `get`, `keys`, `order`, `remove`, `contains`, `clear`, `=` | red-black tree; K needs `<` and `==`; `keys` is sorted; `order` is insertion order; `=` copies every entry |
 | set | `use "@/core"` | `Set<T>`, `add`, `remove`, `contains`, `clear`, `=` | thin on `Map<T, bool>`; `=` copies every value |
-| string | `use "@/core"` | `String`, `String::new`, `+`, `upper`, `trim`, `find`, `replace`, `substr`, `to<T>()`, `hex()`, `hexText(n)` | `struct String from Array<char>`; `hex` reads hex digits, `hexText` writes them |
+| string | `use "@/core"` | `String`, `String::new`, `+`, `upper`, `trim`, `find`, `replace`, `substr`, `startsAt`, `to<T>()`, `hex()`, `hexText(n)` | `struct String from Array<char>`; `hex` reads hex digits, `hexText` writes them |
 | range | `use "@/core"` | `Range::new(0, 10)`, `Range::new(0, 10, 2)` | counts down when `stop < start` |
 | types | `use "@/core"` | `Maybe<T>`, `Promise<T>`, `Status`, `errnoText`, `max::i32Type`, `min::i32Type` | `Promise` is `pending`, `ok(value)`, or `fail`. `Status` is `pending`, `ok()`, or `fail`. `max` / `min` hold each integer width's edges |
-| fs | `use "@/core"` | `File::open`, `File::new`, `File::append`, `fs::mkdir`, `fs::exists`, `fs::isFile`, `fs::isDir`, `Stat::new` | methods return `Promise` |
+| fs | `use "@/core"` | `File::open`, `File::new`, `File::append`, `fs::mkdir`, `fs::exists`, `fs::isFile`, `fs::isDir`, `fs::join`, `fs::dirName`, `fs::baseName`, `fs::real`, `fs::relative`, `Stat::new` | methods return `Promise` |
 | net | `use "@/core"` | `Address`, `Socket`, `Server`, `Watch` | TCP helpers; `Watch` polls many fds |
 | time | `use "@/core"` | `time::Clock`, `time::sleep`, `time::now` | `mod time` |
-| process | `use "@/core"` | `Process::new`, `run`, `env::get` | `fork` / wait wrappers |
-| os | `use "@/core"` | `os::argc`, `os::argv` | `mod os`; `argv` is an `Array<String>` |
-| io | `use "@/core"` | `io::out(text)`, `io::info(text)`, `io::warn(text)`, `io::err(text)`, `io::readline()` | `mod io`; `info`/`warn`/`err` write a colored line on a tty |
+| process | `use "@/core"` | `Process::new`, `run`, `spawn`, `env::get`, `env::home`, `exit`, `fatal` | `fork` / wait wrappers; `spawn` runs a path with args; `fatal` writes the message and stops |
+| os | `use "@/core"` | `os::argc`, `os::argv`, `os::cwd` | `mod os`; `argv` is an `Array<String>` |
+| io | `use "@/core"` | `io::out(text)`, `io::info(text)`, `io::warn(text)`, `io::err(text)`, `io::paint(on, color, text)`, `io::paintDim(on, text)`, `io::readline()` | `mod io`; `info`/`warn`/`err` write a colored line on a tty; `paint` wraps text in bold color when `on` |
 | memory | `use "@/core"` | `Raw<T>`, `Heap::new`, `Heap::arena` | `Raw` allocates; `Heap::arena` is the bump heap |
 | sync | `use "@/core"` | `Mutex::new`, `lock`, `unlock`, `tryLock`, `Cond::new`, `wait`, `signal`, `broadcast` | OS lock hidden behind Ura types |
 | thread | `use "@/core"` | `Thread::start`, `join` | one OS thread |
@@ -175,7 +175,7 @@ sys/
 | `==` `!=` `<` `>` | `bool` | compares with a String or a C string |
 | `compare(other &String)` | `i32` | `<0`, `0` or `>0` |
 | `find(text)` | `i32` | first index, or `-1` |
-| `contains(text)` / `startsWith(text)` / `endsWith(text)` | `bool` | |
+| `contains(text)` / `startsWith(text)` / `startsAt(at, text)` / `endsWith(text)` | `bool` | `startsAt` matches from index `at` |
 | `substr(start i32, length i32)` | `String` | a slice |
 | `upper()` / `lower()` | `String` | |
 | `trim()` | `String` | without spaces, tabs and newlines at both ends |
@@ -211,6 +211,7 @@ Every `Array<char>` method works on a `String` too, including in-place `reverse(
 | `Pool::process(n)` | fork up to `n` children for `@run` jobs |
 | `pool.submit(job)` / `pool.wait()` / `pool.close()` | queue a job, wait for idle, stop the workers |
 | `Raw<T>::alloc(count)` | `count` zeroed `T`s on the heap |
+| `Raw<T>::one()` | one zeroed `T`, as `Maybe<&T>` |
 | `Raw<T>::copy(dst, src, count)` | copies `count` elements |
 | `Raw<T>::release(data)` | frees what `alloc` gave |
 

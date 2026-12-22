@@ -13,8 +13,12 @@ fn insert(index i32, value T):
         return
 
     for i in Range::new(self.size, index):
+        if i < self.size:
+            clean(self.data[i])
         self.data[i] = self.data[i - 1]
 
+    if index < self.size:
+        clean(self.data[index])
     self.data[index] = value
     self.size += 1
 
@@ -23,6 +27,7 @@ fn remove(index i32):
         return
 
     for i in Range::new(index, self.size - 1):
+        clean(self.data[i])
         self.data[i] = self.data[i + 1]
 
     self.size -= 1
@@ -59,7 +64,9 @@ fn reverse():
     j i32 = self.size - 1
     while i < j:
         tmp T = self.data[i]
+        clean(self.data[i])
         self.data[i] = self.data[j]
+        clean(self.data[j])
         self.data[j] = tmp
         i += 1
         j -= 1

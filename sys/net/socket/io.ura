@@ -41,12 +41,9 @@ fn sendAll(text String) Status:
             continue
         waited Promise<i16> = self.poll(cstd::POLLOUT, 30000)
         ready i16 = match waited:
-                     case fail(e):
-                         return Status::fail(e)
-                     case pending():
-                         return Status::fail("send: poll pending\n")
-                     case ok(got):
-                         got
+                    case fail(e):   return Status::fail(e)
+                    case pending(): return Status::fail("send: poll pending\n")
+                    case ok(got):   got
         if ready == 0:
             return Status::fail("send: timeout\n")
     return Status::ok()

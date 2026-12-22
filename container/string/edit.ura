@@ -1,6 +1,11 @@
 fn room(need i32) bool:
     if need > self.capacity:
-        self.reserve(need)
+        want i32 = self.capacity * 2
+        if want < 8:
+            want = 8
+        if want < need:
+            want = need
+        self.reserve(want)
     return need <= self.capacity
 
 fn endText():
@@ -56,6 +61,8 @@ fn append(text &String):
     self.appendBytes(text.data as i8[], text.size)
 
 fn join(text i8[]):
+    if text == []:
+        return
     count i32 = cstd::strlen(text) as i32
     self.appendBytes(text, count)
 
@@ -108,6 +115,9 @@ fn trim() String:
 
 fn replace(old i8[], new i8[]) String:
     result String
+    if old == []:
+        result = self
+        return result
     needle i32 = cstd::strlen(old) as i32
     if needle == 0:
         result = self

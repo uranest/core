@@ -9,11 +9,11 @@ pub fn thread(workers i32) Pool:
     if workers < 1:
         workers = 1
 
-    handle i8[] = match Raw<Workers>::alloc(1):
-                  case err():     return empty
-                  case ok(slots): slots as i8[]
-
-    group &Workers = handle as &Workers
+    held Maybe<&Workers> = Raw<Workers>::one()
+    group &Workers = match held:
+                     case none():     return empty
+                     case some(item): item
+    handle i8[] = &group as i8[]
 
     group.mutex = Mutex::new()
     if not group.mutex.ready:
@@ -70,9 +70,11 @@ pub fn process(workers i32) Pool:
         empty Pool
         if workers < 1:
             workers = 1
-        handle i8[] = match Raw<Procs>::alloc(1):
-                      case err():     return empty
-                      case ok(slots): slots as i8[]
+        held Maybe<&Procs> = Raw<Procs>::one()
+        group &Procs = match held:
+                       case none():     return empty
+                       case some(item): item
+        handle i8[] = &group as i8[]
         return {handle: handle, workers: workers, proc: True}
     @end
 
