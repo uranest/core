@@ -251,14 +251,14 @@ Array<T>                                   String  (struct String from Array<cha
 
 This library stays in [uranest](https://github.com/uranest). These apps use it:
 
-- [Atelier](https://github.com/mohammedhrima/booking) — Open studios, held sessions, and notes.
-- [calc](https://github.com/mohammedhrima/calc) — A tiny calculator: type an expression, see the tree, get the result.
-- [chatroom](https://github.com/mohammedhrima/chatroom) — TCP chat: one server, many clients.
-- [donut](https://github.com/mohammedhrima/donut) — Spinning ASCII donut in the terminal.
+- [Atelier](https://github.com/mohammedhrima/ura-booking) — Open studios, held sessions, and notes.
+- [calc](https://github.com/mohammedhrima/ura-calc) — A tiny calculator: type an expression, see the tree, get the result.
+- [chatroom](https://github.com/mohammedhrima/ura-chatroom) — TCP chat: one server, many clients.
+- [donut](https://github.com/mohammedhrima/ura-donut) — Spinning ASCII donut in the terminal.
 - [pacman](https://github.com/mohammedhrima/ura-pacman) — Close-up maze chase with BFS ghosts.
-- [snake](https://github.com/mohammedhrima/snake) — Grid snake with smooth cell-to-cell motion.
-- [tetris](https://github.com/mohammedhrima/tetris) — Falling blocks from a shuffled bag.
-- [raytracer](https://github.com/mohammedhrima/Raytracer) — Progressive path tracing in an SDL2 window.
+- [snake](https://github.com/mohammedhrima/ura-snake) — Grid snake with smooth cell-to-cell motion.
+- [tetris](https://github.com/mohammedhrima/ura-tetris) — Falling blocks from a shuffled bag.
+- [raytracer](https://github.com/mohammedhrima/ura-raytracer) — Progressive path tracing in an SDL2 window.
 
 ---
 
