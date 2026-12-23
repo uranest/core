@@ -22,3 +22,19 @@ fn listen(backlog i32) Status:
     if cstd::listen(self.fd, backlog) < 0:
         return Status::fail(errnoText("listen"))
     return Status::ok()
+
+// the address at the other end of a connected socket
+fn peer() Promise<Address>:
+    address Address
+    size i32 = sizeof(cstd::sockaddr_in) as i32
+    if cstd::getpeername(self.fd, &address.raw, &size) < 0:
+        return Promise::fail(errnoText("getpeername"))
+    return Promise::ok(address)
+
+// macOS: EPIPE instead of SIGPIPE on this socket; send flags do it elsewhere
+fn quietPipe():
+    @if os == "macos":
+        yes i32 = 1
+        size i32 = sizeof(i32) as i32
+        cstd::setsockopt(self.fd, cstd::SOL_SOCKET, cstd::SO_NOSIGPIPE, &yes, size)
+    @end

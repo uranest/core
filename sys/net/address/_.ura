@@ -20,3 +20,13 @@ struct Address:
 
     fn port() i32:
         return cstd::ntohs(self.raw.sin_port) as i32
+
+    // dotted IPv4 text, like 127.0.0.1
+    fn ip() String:
+        text String
+        text.resize(16)
+        if cstd::inet_ntop(cstd::AF_INET, &self.raw.sin_addr, text.data, 16 as u64) == []:
+            empty String
+            return empty
+        text.resize(cstd::strlen(text.data as i8[]) as i32)
+        return text

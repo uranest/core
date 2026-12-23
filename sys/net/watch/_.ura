@@ -1,6 +1,8 @@
 struct Watch:
     fds Array<i32>
+    writes Array<i32>
 
+    // wake when fd can be read
     fn add(fd i32):
         if fd < 0:
             return
@@ -9,13 +11,31 @@ struct Watch:
                 return
         self.fds.push(fd)
 
+    // wake when fd can be written
+    fn addWrite(fd i32):
+        if fd < 0:
+            return
+        for i in Range::new(0, self.writes.size):
+            if self.writes[i] == fd:
+                return
+        self.writes.push(fd)
+
     fn drop(fd i32):
         for i in Range::new(0, self.fds.size):
             if self.fds[i] == fd:
                 self.fds.remove(i)
+                break
+        for i in Range::new(0, self.writes.size):
+            if self.writes[i] == fd:
+                self.writes.remove(i)
                 return
+
+    fn clear():
+        self.fds.clear()
+        self.writes.clear()
 
     use "./wait"
 
 operator = (left &Watch, right &Watch):
     left.fds = right.fds
+    left.writes = right.writes

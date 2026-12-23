@@ -15,7 +15,7 @@ fn nonblock() Status:
     return Status::ok()
 
 fn send(text String) Promise<i64>:
-    count i64 = cstd::send(self.fd, text.data, text.size as u64, 0)
+    count i64 = cstd::send(self.fd, text.data, text.size as u64, cstd::MSG_NOSIGNAL)
     if count < 0:
         if self.wouldBlock():
             return Promise::pending()
@@ -26,7 +26,7 @@ fn sendAll(text String) Status:
     sent i32 = 0
     while sent < text.size:
         left i32 = text.size - sent
-        count i64 = cstd::send(self.fd, (&text.data[sent]) as char[], left as u64, 0)
+        count i64 = cstd::send(self.fd, (&text.data[sent]) as char[], left as u64, cstd::MSG_NOSIGNAL)
         blocked bool = False
         if count < 0:
             if self.wouldBlock():

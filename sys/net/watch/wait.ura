@@ -1,6 +1,8 @@
+// fds that can be read or written, or that closed or failed
 fn wait(timeout i32) Promise<Array<i32>>:
     ready Array<i32>
-    count i32 = self.fds.size
+    reads i32 = self.fds.size
+    count i32 = reads + self.writes.size
     if count <= 0:
         return Promise::ok(ready)
 
@@ -8,10 +10,14 @@ fn wait(timeout i32) Promise<Array<i32>>:
                            case err(): return Promise::fail("watch: out of memory\n")
                            case ok(p): p
 
-    for i in Range::new(0, count):
+    for i in Range::new(0, reads):
         slots[i].fd = self.fds[i]
         slots[i].events = cstd::POLLIN
         slots[i].revents = 0
+    for i in Range::new(0, self.writes.size):
+        slots[reads + i].fd = self.writes[i]
+        slots[reads + i].events = cstd::POLLOUT
+        slots[reads + i].revents = 0
 
     got i32 = cstd::poll(slots, count, timeout)
     if got < 0:
@@ -24,7 +30,7 @@ fn wait(timeout i32) Promise<Array<i32>>:
         bits i16 = slots[i].revents
         if bits == 0:
             continue
-        if (bits & cstd::POLLIN) != 0 or (bits & cstd::POLLERR) != 0 or (bits & cstd::POLLHUP) != 0 or (bits & cstd::POLLNVAL) != 0:
+        if (bits & (cstd::POLLIN | cstd::POLLOUT | cstd::POLLERR | cstd::POLLHUP | cstd::POLLNVAL)) != 0:
             ready.push(slots[i].fd)
 
     Raw<cstd::pollfd>::release(slots)
