@@ -1,0 +1,24 @@
+fn walk(dir String) Array<String>:
+    paths Array<String>
+    names Array<String> = list(dir)
+    for i in Range::new(0, names.size):
+        name String = names[i]
+        if name.size == 0:
+            continue
+        if name.data[0] == '.':
+            continue
+        path String = join(dir, name)
+        info cstd::stat
+        if cstd::lstat(path.chars(), &info) != 0:
+            continue
+        kind i32 = (info.st_mode as i32) & cstd::S_IFMT
+        if kind == cstd::S_IFLNK:
+            paths.push(path)
+            continue
+        if kind == cstd::S_IFDIR:
+            nested Array<String> = walk(path)
+            for n in Range::new(0, nested.size):
+                paths.push(nested[n])
+            continue
+        paths.push(path)
+    return paths

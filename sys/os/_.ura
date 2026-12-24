@@ -19,6 +19,28 @@ mod os:
             return 1
         return n as i32
 
+    fn self() String:
+        @if os == "windows":
+            empty String
+            return empty
+        @else:
+            held char[] = match Raw<char>::alloc(4096):
+                          case err():
+                              empty String
+                              return empty
+                          case ok(got): got
+            exe String = "/proc/self/exe"
+            n i64 = cstd::readlink(exe.chars(), held, 4095)
+            if n < 0:
+                Raw<char>::release(held)
+                empty String
+                return empty
+            held[n as i32] = 0 as char
+            text String = String::new(held)
+            Raw<char>::release(held)
+            return text
+        @end
+
     fn cwd() String:
         @if os == "windows":
             raw char[] = cstd::_getcwd([], 0)

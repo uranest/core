@@ -128,11 +128,11 @@ sys/
 | string | `use "@/core"` | `String`, `String::new`, `+`, `upper`, `trim`, `find`, `replace`, `substr`, `startsAt`, `to<T>()`, `hex()`, `hexText(n)` | `struct String from Array<char>`; `hex` reads hex digits, `hexText` writes them |
 | range | `use "@/core"` | `Range::new(0, 10)`, `Range::new(0, 10, 2)` | counts down when `stop < start` |
 | types | `use "@/core"` | `Maybe<T>`, `Promise<T>`, `Status`, `errnoText`, `max::i32Type`, `min::i32Type` | `Promise` is `pending`, `ok(value)`, or `fail`. `Status` is `pending`, `ok()`, or `fail`. `max` / `min` hold each integer width's edges |
-| fs | `use "@/core"` | `File::open`, `File::create`, `File::append`, `fs::mkdir`, `fs::exists`, `fs::isFile`, `fs::isDir`, `fs::join`, `fs::dirName`, `fs::baseName`, `fs::real`, `fs::relative`, `Stat::new` | methods return `Promise` |
+| fs | `use "@/core"` | `File::open`, `File::create`, `File::append`, `fs::mkdir`, `fs::exists`, `fs::isFile`, `fs::isDir`, `fs::list`, `fs::walk`, `fs::stamp`, `fs::join`, `fs::dirName`, `fs::baseName`, `fs::real`, `fs::relative`, `Stat::new`, `Stamp::new`, `changed` | methods return `Promise`; `fs::walk` lists files under a folder; `Stamp` watches file times |
 | net | `use "@/core"` | `Address`, `Socket`, `Server`, `Watch` | TCP helpers; `Watch` polls many fds |
 | time | `use "@/core"` | `time::Clock`, `time::sleep`, `time::now` | `mod time` |
 | process | `use "@/core"` | `Process::new`, `run`, `spawn`, `env::get`, `env::home`, `exit`, `fatal` | `fork` / wait wrappers; `spawn` runs a path with args; `fatal` writes the message and stops |
-| os | `use "@/core"` | `os::argc`, `os::argv`, `os::cwd` | `mod os`; `argv` is an `Array<String>` |
+| os | `use "@/core"` | `os::argc`, `os::argv`, `os::cwd`, `os::self` | `mod os`; `argv` is an `Array<String>`; `os::self` is this program's path |
 | io | `use "@/core"` | `io::out(text)`, `io::info(text)`, `io::warn(text)`, `io::err(text)`, `io::fatal(why)`, `io::paint(on, color, text)`, `io::paintDim(on, text)`, `io::readline()` | `mod io`; `info`/`warn`/`err` write a colored line on a tty; `fatal` writes the reason and stops; `paint` wraps text in bold color when `on` |
 | memory | `use "@/core"` | `Raw<T>`, `Heap::new`, `Heap::arena` | `Raw` allocates; `Heap::arena` is the bump heap |
 | sync | `use "@/core"` | `Mutex::new`, `lock`, `unlock`, `tryLock`, `Cond::new`, `wait`, `signal`, `broadcast` | OS lock hidden behind Ura types |

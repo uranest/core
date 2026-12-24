@@ -1,0 +1,48 @@
+fn quote(path String) String:
+    out String = "'"
+    for i in Range::new(0, path.size):
+        if path.data[i] == '\'':
+            out.join("'\\''")
+        else:
+            out.push(path.data[i])
+    out.push('\'')
+    return out
+
+fn list(dir String) Array<String>:
+    names Array<String>
+    if not isDir(dir):
+        return names
+    tmp String = "/tmp/ura-fs-list.txt"
+    cmd String = $"ls -1 {quote(dir)} > {tmp} 2>/dev/null"
+    @if os == "windows":
+        cmd = $"cmd /c dir /b {quote(dir)} > {tmp} 2>nul"
+    @end
+    status i32 = cstd::system(cmd.chars())
+    if status != 0:
+        remove(tmp)
+        return names
+    file File = match File::open(tmp):
+                case fail(_):
+                    remove(tmp)
+                    return names
+                case pending():
+                    remove(tmp)
+                    return names
+                case ok(got): got
+    text Promise<String> = file.readfull()
+    file.close()
+    remove(tmp)
+    raw String = match text:
+                 case fail(_):   return names
+                 case pending(): return names
+                 case ok(got):   got
+    start i32 = 0
+    for i in Range::new(0, raw.size + 1):
+        atEnd bool = i == raw.size
+        if not atEnd:
+            atEnd = raw.data[i] == '\n' or raw.data[i] == '\r'
+        if atEnd:
+            if i > start:
+                names.push(raw.substr(start, i - start))
+            start = i + 1
+    return names

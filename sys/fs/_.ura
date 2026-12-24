@@ -39,6 +39,9 @@ struct Stat:
     fn isFile() bool:
         return self.kind() == cstd::S_IFREG
 
+    fn mtime() i64:
+        return self.raw.st_mtim.tv_sec
+
 mod fs:
     fn exists(path String) bool:
         return cstd::access(path.chars(), cstd::F_OK) == 0
@@ -77,4 +80,19 @@ mod fs:
         if cstd::mkdir(path.chars(), cstd::S_IRWXU) < 0:
             return Status::fail(errnoText($"mkdir {path}"))
         return Status::ok()
+
+    fn stamp(path String) i64:
+        match Stat::new(path):
+            case ok(got):
+                return got.mtime()
+            case fail(_):
+                return 0
+            case pending():
+                return 0
+        return 0
+
     use "./path"
+    use "./list"
+    use "./walk"
+
+use "./stamp"

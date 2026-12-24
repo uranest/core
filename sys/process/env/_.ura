@@ -11,6 +11,12 @@ mod env:
         return cstd::getenv(name.chars()) != []
 
     fn set(name String, value String):
+        if name.size == 0:
+            return
+        if value.size == 0:
+            blank char[] = ""
+            cstd::setenv(name.chars(), blank, 1)
+            return
         cstd::setenv(name.chars(), value.chars(), 1)
 
     fn unset(name String):

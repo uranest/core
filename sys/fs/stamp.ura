@@ -1,0 +1,20 @@
+struct Stamp:
+    paths Array<String>
+    times Array<i64>
+
+    pub fn new(paths Array<String>) Stamp:
+        stamp Stamp
+        stamp.paths = paths
+        for i in Range::new(0, paths.size):
+            stamp.times.push(fs::stamp(paths[i]))
+        return stamp
+
+    fn changed() bool:
+        hit bool = False
+        for i in Range::new(0, self.paths.size):
+            now i64 = fs::stamp(self.paths[i])
+            if now != 0:
+                if now != self.times[i]:
+                    self.times[i] = now
+                    hit = True
+        return hit
