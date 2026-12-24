@@ -77,6 +77,3 @@ pub fn process(workers i32) Pool:
         handle i8[] = &group as i8[]
         return {handle: handle, workers: workers, proc: True}
     @end
-
-fn size() i32:
-    return self.workers

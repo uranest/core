@@ -3,11 +3,10 @@ struct Stamp:
     times Array<i64>
 
     pub fn new(paths Array<String>) Stamp:
-        stamp Stamp
-        stamp.paths = paths
+        times Array<i64>
         for i in Range::new(0, paths.size):
-            stamp.times.push(fs::stamp(paths[i]))
-        return stamp
+            times.push(fs::stamp(paths[i]))
+        return {paths: paths, times: times}
 
     fn changed() bool:
         hit bool = False

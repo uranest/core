@@ -14,9 +14,7 @@ struct Heap:
     bare bool
 
     pub fn new() Heap:
-        h Heap
-        h.lock = Mutex::new()
-        return h
+        return {lock: Mutex::new()}
 
     pub fn arena() Heap:
         return Heap::arena(4096)
@@ -24,11 +22,11 @@ struct Heap:
     pub fn arena(chunkBytes i32) Heap:
         if chunkBytes < 64:
             chunkBytes = 64
-        h Heap
-        h.chunkBytes = chunkBytes
-        h.isArena = True
-        h.lock = Mutex::new()
-        return h
+        return {
+            chunkBytes: chunkBytes,
+            isArena: True,
+            lock: Mutex::new()
+        }
 
     fn hold():
         if self.bare:

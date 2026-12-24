@@ -1,14 +1,14 @@
 type Strings = Array<String>
 
 mod os:
-    fn args() Strings:
-        res Strings
+    fn args() Array<String>:
+        res Array<String>
         for i in Range::new(0, ura::argc):
             res.push(String::new(ura::argv[i]))
         return res
 
     argc i32 = ura::argc
-    argv Strings = os::args()
+    argv Array<String> = os::args()
 
     fn cpuCount() i32:
         n i64 = 1

@@ -15,23 +15,49 @@ template<K, V>:
         heap   Maybe<&Heap>
 
         pub fn new() Map:
-            empty Map
-            empty.root = Maybe::none()
-            empty.count = 0
-            empty.left = Maybe::none()
-            empty.right = Maybe::none()
-            empty.parent = Maybe::none()
-            empty.red = False
-            empty.heap = Maybe::none()
-            return empty
+            empty Maybe<&Map> = Maybe::none()
+            noHeap Maybe<&Heap> = Maybe::none()
+            return {
+                left: empty,
+                right: empty,
+                parent: empty,
+                red: False,
+                root: empty,
+                count: 0,
+                heap: noHeap
+            }
 
         use "./mem"
         use "./edit"
         use "./view"
         use "./tree"
 
+    operator [] (map &Map<K, V>, key K) &V:
+        match map.find(key):
+            case some(node):
+                return &node.value
+            case none():
+
+        blank V
+        map.put(key, blank)
+        match map.find(key):
+            case some(node):
+                return &node.value
+            case none():
+
+        io::fatal("map index")
+        return &map.value
+
+    operator [] (map &Map<K, V>, key i8[]) &V:
+        held K = key
+        return &map[held]
+
     operator []= (map &Map<K, V>, key K, value V):
         map.put(key, value)
+
+    operator []= (map &Map<K, V>, key i8[], value V):
+        held K = key
+        map.put(held, value)
 
     operator = (left &Map<K, V>, right &Map<K, V>):
         next Map<K, V> = Map::new()

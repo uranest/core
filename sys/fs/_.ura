@@ -22,10 +22,10 @@ struct Stat:
     raw cstd::stat
 
     pub fn new(path String) Promise<Stat>:
-        info Stat
-        if cstd::stat(path.chars(), &info.raw) < 0:
+        raw cstd::stat
+        if cstd::stat(path.chars(), &raw) < 0:
             return Promise::fail(errnoText($"stat {path}"))
-        return Promise::ok(info)
+        return Promise::ok({raw: raw})
 
     fn size() i64:
         return self.raw.st_size

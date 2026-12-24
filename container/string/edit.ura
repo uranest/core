@@ -127,7 +127,9 @@ fn replace(old i8[], new i8[]) String:
         found bool = False
         if i + needle <= self.size:
             j i32 = 0
-            while j < needle and self.data[i + j] == (old[j] as char):
+            while j < needle:
+                if self.data[i + j] != (old[j] as char):
+                    break
                 j += 1
             found = j == needle
         if found:

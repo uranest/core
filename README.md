@@ -27,9 +27,9 @@ struct Player:
     name String
     score i32
 
-    operator = (left &Player, right &Player):
-        left.name = right.name
-        left.score = right.score
+operator = (left &Player, right &Player):
+    left.name = right.name
+    left.score = right.score
 
 fn main() i32:
     names Array<String> = ["ada", "grace", "linus", "ken"]
@@ -123,7 +123,7 @@ sys/
 | Module | Import | Key types and functions | Notes |
 |---|---|---|---|
 | array | `use "@/core"` | `Array<T>`, `push`, `insert`, `pop`, `first`, `last`, `size`, `reverse`, `[i]` | grows by `size * 2 + 2` |
-| map | `use "@/core"` | `Map<K,V>`, `put`, `get`, `keys`, `order`, `remove`, `contains`, `clear`, `=` | red-black tree; K needs `<` and `==`; `keys` is sorted; `order` is insertion order; `=` copies every entry |
+| map | `use "@/core"` | `Map<K,V>`, `put`, `get`, `keys`, `order`, `remove`, `contains`, `clear`, `=`, `[]=` | red-black tree; K needs `<` and `==`; `keys` is sorted; `order` is insertion order; `=` copies every entry; `ages["ada"] = 36` writes through `put` |
 | set | `use "@/core"` | `Set<T>`, `add`, `remove`, `contains`, `clear`, `=` | thin on `Map<T, bool>`; `=` copies every value |
 | string | `use "@/core"` | `String`, `String::new`, `+`, `upper`, `trim`, `find`, `replace`, `substr`, `startsAt`, `to<T>()`, `hex()`, `hexText(n)` | `struct String from Array<char>`; `hex` reads hex digits, `hexText` writes them |
 | range | `use "@/core"` | `Range::new(0, 10)`, `Range::new(0, 10, 2)` | counts down when `stop < start` |

@@ -1,34 +1,22 @@
 pub fn open(path String) Promise<File>:
-    file File
-    file.fd = -1
-    file.path = path
-    file.fd = cstd::open(path.chars(), cstd::O_RDONLY, mode)
-    if file.fd < 0:
+    fd i32 = cstd::open(path.chars(), cstd::O_RDONLY, mode)
+    if fd < 0:
         return Promise::fail(errnoText($"open {path}"))
 
-    file.live = True
-    return Promise::ok(file)
+    return Promise::ok({path: path, fd: fd, live: True})
 
 pub fn create(path String) Promise<File>:
     flags i32 = cstd::O_WRONLY | cstd::O_CREAT | cstd::O_TRUNC
-    file File
-    file.fd = -1
-    file.path = path
-    file.fd = cstd::open(path.chars(), flags, mode)
-    if file.fd < 0:
+    fd i32 = cstd::open(path.chars(), flags, mode)
+    if fd < 0:
         return Promise::fail(errnoText($"create {path}"))
 
-    file.live = True
-    return Promise::ok(file)
+    return Promise::ok({path: path, fd: fd, live: True})
 
 pub fn append(path String) Promise<File>:
     flags i32 = cstd::O_WRONLY | cstd::O_CREAT | cstd::O_APPEND
-    file File
-    file.fd = -1
-    file.path = path
-    file.fd = cstd::open(path.chars(), flags, mode)
-    if file.fd < 0:
+    fd i32 = cstd::open(path.chars(), flags, mode)
+    if fd < 0:
         return Promise::fail(errnoText($"append {path}"))
 
-    file.live = True
-    return Promise::ok(file)
+    return Promise::ok({path: path, fd: fd, live: True})

@@ -13,9 +13,11 @@ fn list(dir String) Array<String>:
     if not isDir(dir):
         return names
     tmp String = "/tmp/ura-fs-list.txt"
-    cmd String = $"ls -1 {quote(dir)} > {tmp} 2>/dev/null"
+    cmd String = $"ls -1 {quote(dir)} > {tmp} "
+        "2>/dev/null"
     @if os == "windows":
-        cmd = $"cmd /c dir /b {quote(dir)} > {tmp} 2>nul"
+        cmd = $"cmd /c dir /b {quote(dir)} > {tmp} "
+            "2>nul"
     @end
     status i32 = cstd::system(cmd.chars())
     if status != 0:

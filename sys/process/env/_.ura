@@ -1,11 +1,9 @@
-type OptString = Maybe<String>
-
 mod env:
-    fn get(name String) OptString:
+    fn get(name String) Maybe<String>:
         value char[] = cstd::getenv(name.chars())
         if value == []:
-            return OptString::none()
-        return OptString::some(String::new(value))
+            return Maybe::none()
+        return Maybe::some(String::new(value))
 
     fn has(name String) bool:
         return cstd::getenv(name.chars()) != []

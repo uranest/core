@@ -40,7 +40,10 @@ mod io:
         cstd::dprintf(fd, "%s", text)
         line String = text
         n i32 = line.size
-        ends bool = n > 0 and line[n - 1] == '\n'
+        ends bool = False
+        if n > 0:
+            if line[n - 1] == '\n':
+                ends = True
         if not ends:
             cstd::dprintf(fd, "\n")
         if tty:

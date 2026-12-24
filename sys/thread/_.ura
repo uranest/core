@@ -9,7 +9,8 @@ struct Thread:
     pub fn start(work fn(i8[]) i8[], arg i8[]) Promise<Thread>:
         empty Thread
         @if os == "windows":
-            return Promise::fail("thread: windows needs pthread\n")
+            return Promise::fail("thread: windows needs "
+                "pthread\n")
         @else:
             id i8[] = cstd::calloc(1 as u64, 8 as u64)
             if id == []:

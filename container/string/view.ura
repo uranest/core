@@ -11,7 +11,9 @@ fn find(text i8[]) i32:
         return -1
     for i in Range::new(0, self.size - needle + 1):
         j i32 = 0
-        while j < needle and self.data[i + j] == (text[j] as char):
+        while j < needle:
+            if self.data[i + j] != (text[j] as char):
+                break
             j += 1
         if j == needle:
             return i
@@ -94,10 +96,17 @@ fn hex() i64:
         if not space:
             break
         start += 1
-    if start + 1 < self.size and self.data[start] == '0':
-        mark char = self.data[start + 1]
-        if mark == 'x' or mark == 'X':
-            start += 2
+    if start < self.size:
+        if start + 1 < self.size:
+            if self.data[start] == '0':
+                mark char = self.data[start + 1]
+                hexMark bool = False
+                if mark == 'x':
+                    hexMark = True
+                if mark == 'X':
+                    hexMark = True
+                if hexMark:
+                    start += 2
     value i64 = 0
     for i in Range::new(start, self.size):
         letter char = self.data[i]

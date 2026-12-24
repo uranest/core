@@ -17,8 +17,7 @@ fn spawn(file String, args Array<String>) Promise<i32>:
     @if os == "windows":
         return Promise::fail("spawn needs POSIX")
     @else:
-        names Array<String>
-        names.push(file)
+        names Array<String> = [file]
         for i in Range::new(0, args.size):
             names.push(args[i])
         argv Array<char[]>

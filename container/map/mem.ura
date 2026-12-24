@@ -14,15 +14,12 @@ fn find(key K) Maybe<&Map>:
                     edge = node.right
     return Maybe::none()
 
-fn nodeBytes() i32:
-    bytes u64 = sizeof(Map)
-    return bytes as i32
-
 fn alloc(key K, value V) Maybe<&Map>:
     held Maybe<&Map> = Maybe::none()
     match self.heap:
         case some(h):
-            raw i8[] = h.alloc(self.nodeBytes())
+            bytes u64 = sizeof(Map)
+            raw i8[] = h.alloc(bytes as i32)
             if raw == []:
                 return Maybe::none()
             heapItem &Map = raw as &Map
@@ -32,16 +29,29 @@ fn alloc(key K, value V) Maybe<&Map>:
     node &Map = match held:
                 case none():    return Maybe::none()
                 case some(got): got
-    node.key = key
-    node.value = value
-    node.left = Maybe::none()
-    node.right = Maybe::none()
-    node.parent = Maybe::none()
-    node.red = True
-    node.root = Maybe::none()
-    node.count = 0
-    node.heap = self.heap
-    return Maybe::some(node)
+    empty Maybe<&Map> = Maybe::none()
+    filled Map = {
+        key: key,
+        value: value,
+        left: empty,
+        right: empty,
+        parent: empty,
+        red: True,
+        root: empty,
+        count: 0,
+        heap: self.heap
+    }
+    node.key = filled.key
+    node.value = filled.value
+    node.left = filled.left
+    node.right = filled.right
+    node.parent = filled.parent
+    node.red = filled.red
+    node.root = filled.root
+    node.count = filled.count
+    node.heap = filled.heap
+    got Maybe<&Map> = Maybe::some(node)
+    return got
 
 fn recycle(node &Map):
     clean(node.key)
