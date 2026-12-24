@@ -16,6 +16,10 @@ mod io:
     fn err(text i8[]):
         io::writeLine(2, io::red, text)
 
+    fn fatal(why String):
+        io::err(why.chars())
+        cstd::exit(1)
+
     fn info(text i8[]):
         io::writeLine(1, io::cyan, text)
 

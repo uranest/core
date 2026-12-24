@@ -5,8 +5,7 @@ fn exit(code i32):
     cstd::exit(code)
 
 fn fatal(text String):
-    io::err(text.chars())
-    exit(1)
+    io::fatal(text)
 
 fn run(command String) Promise<i32>:
     status i32 = cstd::system(command.chars())
