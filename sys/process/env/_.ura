@@ -22,12 +22,8 @@ mod env:
 
     fn home() String:
         unix Maybe<String> = env::get("HOME")
-        got String = match unix:
-                     case some(text): text
-                     case none():     String::new("")
+        got String = unix ? ""
         if got.size > 0:
             return got
         win Maybe<String> = env::get("USERPROFILE")
-        return match win:
-                case some(text): text
-                case none(): String::new(".")
+        return win ? "."
